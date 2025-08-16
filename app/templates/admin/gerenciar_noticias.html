@@ -1,0 +1,51 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Gerenciar Notícias{% endblock %}
+
+{% block content %}
+{# 1. Título da página e botão "Adicionar Novo" #}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Gerenciar Notícias</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        {# O link aponta para a rota de criar NOVA notícia #}
+        <a href="{{ url_for('admin.nova_noticia') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-plus"></i> Adicionar Nova Notícia
+        </a>
+    </div>
+</div>
+
+{# 2. Tabela para listar as notícias existentes #}
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Data de Publicação</th>
+                <th scope="col">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {# 3. Loop para exibir cada notícia do banco de dados #}
+            {% for noticia in noticias %}
+            <tr>
+                <td>{{ noticia.titulo }}</td>
+                <td>{{ noticia.data_publicacao.strftime('%d/%m/%Y') }}</td>
+                <td>
+                    {# 4. Botões de Ação: Editar e Excluir #}
+                    <a href="{{ url_for('admin.editar_noticia', id=noticia.id) }}" class="btn btn-sm btn-info">Editar</a>
+                    
+                    <form action="{{ url_for('admin.excluir_noticia', id=noticia.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja excluir esta notícia?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            {# Mensagem exibida se não houver notícias cadastradas #}
+            <tr>
+                <td colspan="3" class="text-center">Nenhuma notícia cadastrada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

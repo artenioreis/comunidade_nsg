@@ -1,0 +1,114 @@
+{% extends "layout.html" %}
+
+{% block title %}Página Inicial - {{ super() }}{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">Bem-vindo à nossa Comunidade!</h1>
+        <p class="fs-4">Unidos na fé, esperança e caridade sob a proteção de Nossa Senhora das Graças.</p>
+    </div>
+</div>
+
+<!-- 1. Seção: Últimas Notícias -->
+<section id="noticias" class="mb-5">
+    <h2 class="text-center mb-4 border-bottom pb-2">Últimas Notícias</h2>
+    <div class="row">
+        {% for noticia in noticias %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% if noticia.imagem_destaque %}
+                <img src="{{ url_for('static', filename='uploads/' + noticia.imagem_destaque) }}" class="card-img-top" alt="{{ noticia.titulo }}" style="height: 200px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ noticia.titulo }}</h5>
+                    <p class="card-text">{{ noticia.conteudo | truncate(100, true) }}</p>
+                    <a href="{{ url_for('frontend.noticia_detalhe', id=noticia.id) }}" class="btn btn-primary mt-auto">Leia mais</a>
+                </div>
+                <div class="card-footer text-muted">
+                    {{ noticia.data_publicacao.strftime('%d/%m/%Y') }}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center">Nenhuma notícia publicada ainda.</p>
+        {% endfor %}
+    </div>
+    <div class="text-center">
+        <a href="{{ url_for('frontend.noticias') }}" class="btn btn-outline-secondary">Ver todas as notícias</a>
+    </div>
+</section>
+
+<!-- 2. Seção: Fotos Recentes -->
+<section id="galeria" class="mb-5">
+    <h2 class="text-center mb-4 border-bottom pb-2">Fotos Recentes</h2>
+    <div class="row">
+        {% for album in albuns %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% set capa = album.fotos.first() %}
+                {% if capa %}
+                    <img src="{{ url_for('static', filename='uploads/' + capa.arquivo) }}" class="card-img-top" alt="Capa do álbum {{ album.titulo }}" style="height: 220px; object-fit: cover;">
+                {% else %}
+                    <img src="https://placehold.co/600x400/e9ecef/6c757d?text=Sem+Fotos" class="card-img-top" alt="Álbum sem fotos" style="height: 220px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body d-flex flex-column text-center">
+                    <h5 class="card-title">{{ album.titulo }}</h5>
+                    <p class="card-text">{{ album.descricao }}</p>
+                    <a href="{{ url_for('frontend.album_detalhe', id=album.id) }}" class="btn btn-outline-primary mt-auto">Ver Álbum ({{ album.fotos.count() }} fotos)</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <p class="text-center">Nenhum álbum de fotos criado.</p>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('frontend.galeria') }}" class="btn btn-outline-secondary">Ver galeria completa</a>
+    </div>
+</section>
+
+<!-- 3. Seção: Vídeos (Placeholder) -->
+<section id="videos" class="mb-5">
+    <h2 class="text-center mb-4 border-bottom pb-2">Vídeos em Destaque</h2>
+    <p class="text-center">Em breve, os vídeos mais recentes da comunidade estarão aqui.</p>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('frontend.videos') }}" class="btn btn-outline-secondary">Ver todos os vídeos</a>
+    </div>
+</section>
+
+<!-- 4. Seção: Próximos Eventos (VERSÃO CORRIGIDA COM CARDS) -->
+<section id="eventos" class="mb-5">
+    <h2 class="text-center mb-4 border-bottom pb-2">Próximos Eventos</h2>
+    <div class="row">
+        {% for evento in eventos %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="display-4 fw-bold text-primary">{{ evento.data_evento.strftime('%d') }}</span>
+                        <span class="lead d-block">{{ evento.data_evento.strftime('%B') | capitalize }}</span>
+                    </div>
+                    <h5 class="card-title">{{ evento.titulo }}</h5>
+                    <p class="card-text text-muted">
+                        <i class="far fa-clock"></i> {{ evento.data_evento.strftime('%H:%M') }}h
+                    </p>
+                    <p class="card-text">{{ evento.descricao | truncate(80, true) }}</p>
+                    <a href="{{ url_for('frontend.calendario') }}" class="btn btn-outline-primary mt-auto">Ver Detalhes</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <p class="text-center">Nenhum evento agendado para os próximos dias.</p>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('frontend.calendario') }}" class="btn btn-outline-secondary">Ver calendário completo</a>
+    </div>
+</section>
+{% endblock %}

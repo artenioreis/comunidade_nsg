@@ -1,0 +1,55 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+</div>
+
+<p>Bem-vindo ao painel de gerenciamento do site da Comunidade Nossa Senhora das Graças. Use os links abaixo para gerenciar o conteúdo.</p>
+
+<div class="row my-4">
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-newspaper fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Notícias</h5>
+                <p class="card-text">Crie, edite e exclua as notícias e comunicados da comunidade.</p>
+                {# --- CORREÇÃO APLICADA AQUI --- #}
+                <a href="{{ url_for('admin.gerenciar_noticias') }}" class="btn btn-primary">Gerenciar Notícias</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-images fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Galeria de Fotos</h5>
+                <p class="card-text">Adicione álbuns e faça upload de fotos dos eventos.</p>
+                <a href="{{ url_for('admin.gerenciar_albuns') }}" class="btn btn-success">Gerenciar Galeria</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-alt fa-3x text-danger mb-3"></i>
+                <h5 class="card-title">Calendário</h5>
+                <p class="card-text">Gerencie os próximos eventos, missas e celebrações.</p>
+                <a href="{{ url_for('admin.gerenciar_eventos') }}" class="btn btn-danger">Gerenciar Eventos</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fab fa-youtube fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Vídeos</h5>
+                <p class="card-text">Cadastre os vídeos do canal da comunidade (YouTube/Vimeo).</p>
+                <a href="#" class="btn btn-info">Gerenciar Vídeos</a> <!-- TODO: Apontar para a rota correta -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

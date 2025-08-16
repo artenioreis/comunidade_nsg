@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{# O título da aba do navegador será o título da notícia #}
+{% block title %}{{ noticia.titulo }} - Nossa Senhora das Graças{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+
+            <!-- Título da Notícia -->
+            <h1 class="mb-3">{{ noticia.titulo }}</h1>
+
+            <!-- Data de Publicação -->
+            <p class="text-muted">Publicado em {{ noticia.data_publicacao.strftime('%d de %B de %Y') }}</p>
+
+            <!-- Imagem de Destaque (só aparece se a notícia tiver uma) -->
+            {% if noticia.imagem_destaque %}
+                <img src="{{ url_for('static', filename='uploads/' + noticia.imagem_destaque) }}" class="img-fluid rounded mb-4" alt="{{ noticia.titulo }}">
+            {% endif %}
+
+            <!-- Conteúdo Completo da Notícia -->
+            {# O filtro 'nl2br' converte quebras de linha em <br> para manter a formatação #}
+            <div class="fs-5" style="white-space: pre-wrap;">
+                {{ noticia.conteudo }}
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Botão para Voltar -->
+            <a href="{{ url_for('frontend.noticias') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar para todas as notícias
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

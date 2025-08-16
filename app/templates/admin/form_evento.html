@@ -1,0 +1,25 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">{{ title }}</h1>
+
+<form method="POST" action="">
+    <div class="mb-3">
+        <label for="titulo" class="form-label">Título do Evento</label>
+        <input type="text" class="form-control" id="titulo" name="titulo" value="{{ evento.titulo if evento else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="data_evento" class="form-label">Data e Hora do Evento</label>
+        <input type="datetime-local" class="form-control" id="data_evento" name="data_evento" value="{{ data_para_form if data_para_form else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="descricao" class="form-label">Descrição (Opcional)</label>
+        <textarea class="form-control" id="descricao" name="descricao" rows="5">{{ evento.descricao if evento else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{{ url_for('admin.gerenciar_eventos') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

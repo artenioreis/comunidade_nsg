@@ -1,0 +1,13 @@
+# /comunidade_nsg/run.py
+from app import create_app, db
+from app.models import User
+
+app = create_app()
+
+@app.shell_context_processor
+def make_shell_context():
+    """Permite usar 'flask shell' com objetos pré-importados."""
+    return {'db': db, 'User': User}
+
+if __name__ == '__main__':
+    app.run(debug=True)

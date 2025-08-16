@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ album.titulo }} - Galeria de Fotos{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-2">{{ album.titulo }}</h1>
+    <p class="lead text-muted">{{ album.descricao }}</p>
+    <hr class="my-4">
+
+    <div class="row">
+        {% for foto in album.fotos %}
+            <div class="col-md-4 mb-4">
+                <a href="{{ url_for('static', filename='uploads/' + foto.arquivo) }}">
+                    <img src="{{ url_for('static', filename='uploads/' + foto.arquivo) }}" class="img-fluid rounded shadow-sm" alt="{{ album.titulo }}">
+                </a>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <p class="text-center">Este álbum ainda não possui fotos.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ url_for('frontend.galeria') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar para a galeria de álbuns
+        </a>
+    </div>
+</div>
+{% endblock %}

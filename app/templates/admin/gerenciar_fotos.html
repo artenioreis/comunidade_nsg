@@ -1,0 +1,46 @@
+{% extends "admin_layout.html" %}
+{% block title %}Fotos do Álbum: {{ album.titulo }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">Gerenciar Fotos</h1>
+        <h2 class="h4 text-muted">Álbum: {{ album.titulo }}</h2>
+    </div>
+    <a href="{{ url_for('admin.gerenciar_albuns') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> Voltar para a lista de álbuns
+    </a>
+</div>
+
+<!-- Formulário de Upload -->
+<div class="card mb-4">
+    <div class="card-header">Adicionar Novas Fotos</div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="fotos" class="form-label">Selecione uma ou mais fotos para upload</label>
+                <input class="form-control" type="file" id="fotos" name="fotos" multiple required>
+            </div>
+            <button type="submit" class="btn btn-primary">Enviar Fotos</button>
+        </form>
+    </div>
+</div>
+
+<!-- Galeria de Fotos Existentes -->
+<h3 class="h4">Fotos no Álbum</h3>
+<div class="row">
+    {% for foto in album.fotos %}
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <img src="{{ url_for('static', filename='uploads/' + foto.arquivo) }}" class="card-img-top" style="height: 150px; object-fit: cover;">
+            <div class="card-body text-center">
+                <form action="{{ url_for('admin.excluir_foto', id=foto.id) }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta foto?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir Foto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Este álbum ainda não tem fotos. Use o formulário acima para adicioná-las.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">{{ title }}</h1>
+
+{# 
+  Este formulário é "inteligente". 
+  A 'action' muda dependendo se estamos criando ou editando.
+  O 'enctype="multipart/form-data"' é ESSENCIAL para o upload de imagens.
+#}
+{% if noticia %}
+    <form method="POST" action="{{ url_for('admin.editar_noticia', id=noticia.id) }}" enctype="multipart/form-data">
+{% else %}
+    <form method="POST" action="{{ url_for('admin.nova_noticia') }}" enctype="multipart/form-data">
+{% endif %}
+
+    {# Campo para o Título #}
+    <div class="mb-3">
+        <label for="titulo" class="form-label">Título da Notícia</label>
+        <input type="text" class="form-control" id="titulo" name="titulo" value="{{ noticia.titulo if noticia else '' }}" required>
+    </div>
+    
+    {# Campo para o Conteúdo #}
+    <div class="mb-3">
+        <label for="conteudo" class="form-label">Conteúdo da Notícia</label>
+        <textarea class="form-control" id="conteudo" name="conteudo" rows="10" required>{{ noticia.conteudo if noticia else '' }}</textarea>
+    </div>
+
+    {# Campo para o Upload de Imagem #}
+    <div class="mb-3">
+        <label for="imagem" class="form-label">Imagem de Destaque</label>
+        <input class="form-control" type="file" id="imagem" name="imagem" accept="image/png, image/jpeg, image/gif">
+        
+        {# Se estivermos editando e já houver uma imagem, ela será exibida #}
+        {% if noticia and noticia.imagem_destaque %}
+            <div class="mt-2">
+                <small>Imagem Atual:</small><br>
+                <img src="{{ url_for('static', filename='uploads/' + noticia.imagem_destaque) }}" class="img-thumbnail" width="200" alt="Imagem atual">
+            </div>
+        {% endif %}
+    </div>
+
+    {# Botões de Ação #}
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{{ url_for('admin.gerenciar_noticias') }}" class="btn btn-secondary">Cancelar</a>
+
+</form> {# Tag de fechamento única para o formulário #}
+
+{% endblock %}

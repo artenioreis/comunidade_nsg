@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block title %}Calendário de Eventos{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4 border-bottom pb-2">Calendário de Eventos</h1>
+    <p class="lead mb-5">Confira a programação completa de missas, celebrações e eventos da nossa comunidade.</p>
+
+    <div class="list-group shadow-sm">
+        {# O loop percorre a lista de 'eventos' enviada pela rota #}
+        {% for evento in eventos %}
+        <div class="list-group-item">
+            <div class="d-flex w-100 justify-content-between">
+                {# Título do Evento #}
+                <h5 class="mb-1 text-primary">{{ evento.titulo }}</h5>
+                {# Data e Hora formatadas #}
+                <strong class="text-muted">{{ evento.data_evento.strftime('%d/%m/%Y às %H:%M') }}</strong>
+            </div>
+            {# Descrição do Evento (se houver) #}
+            {% if evento.descricao %}
+                <p class="mb-1 mt-2">{{ evento.descricao }}</p>
+            {% endif %}
+        </div>
+        {% else %}
+        {# Mensagem exibida se não houver eventos cadastrados #}
+        <div class="list-group-item">
+            <p class="text-center mb-0">Nenhum evento cadastrado no momento.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block title %}Notícias da Comunidade{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Notícias da Comunidade</h1>
+
+    <div class="row">
+        {# O 'for' irá percorrer a lista de notícias que a rota enviou para o template #}
+        {% for noticia in noticias %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                {# O 'h-100' garante que todos os cards na mesma linha tenham a mesma altura #}
+                <div class="card h-100 shadow-sm">
+                    {# Exibe a imagem apenas se ela existir #}
+                    {% if noticia.imagem_destaque %}
+                        <img src="{{ url_for('static', filename='uploads/' + noticia.imagem_destaque) }}" class="card-img-top" alt="{{ noticia.titulo }}" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    
+                    {# O 'd-flex' e 'flex-column' ajudam a alinhar o botão no final do card #}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ noticia.titulo }}</h5>
+                        {# O filtro 'truncate' corta o texto para não ficar muito longo #}
+                        <p class="card-text">{{ noticia.conteudo | truncate(120, true) }}</p>
+                        {# O 'mt-auto' empurra o botão para o final do card #}
+                        <a href="{{ url_for('frontend.noticia_detalhe', id=noticia.id) }}" class="btn btn-primary mt-auto">Leia mais</a>
+                    </div>
+                    <div class="card-footer">
+                        <small class="text-muted">Publicado em: {{ noticia.data_publicacao.strftime('%d/%m/%Y') }}</small>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            {# Esta mensagem aparece se a lista de notícias estiver vazia #}
+            <div class="col-12">
+                <p class="text-center">Nenhuma notícia publicada ainda.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

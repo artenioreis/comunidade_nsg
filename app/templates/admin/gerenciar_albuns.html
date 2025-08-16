@@ -1,0 +1,43 @@
+{% extends "admin_layout.html" %}
+{% block title %}Gerenciar Álbuns de Fotos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Gerenciar Álbuns</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('admin.novo_album') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-plus"></i> Criar Novo Álbum
+        </a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th scope="col">Título</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for album in albuns %}
+            <tr>
+                <td>{{ album.titulo }}</td>
+                <td>{{ album.descricao | truncate(80) }}</td>
+                <td>
+                    <a href="{{ url_for('admin.gerenciar_fotos', album_id=album.id) }}" class="btn btn-sm btn-success">Gerenciar Fotos ({{ album.fotos.count() }})</a>
+                    <a href="{{ url_for('admin.editar_album', id=album.id) }}" class="btn btn-sm btn-info">Editar Álbum</a>
+                    <form action="{{ url_for('admin.excluir_album', id=album.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja excluir este álbum e TODAS as suas fotos? Esta ação não pode ser desfeita.');">
+                        <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" class="text-center">Nenhum álbum criado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
