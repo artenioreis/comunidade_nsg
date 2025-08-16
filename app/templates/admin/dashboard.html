@@ -16,7 +16,6 @@
                 <i class="fas fa-newspaper fa-3x text-primary mb-3"></i>
                 <h5 class="card-title">Notícias</h5>
                 <p class="card-text">Crie, edite e exclua as notícias e comunicados da comunidade.</p>
-                {# --- CORREÇÃO APLICADA AQUI --- #}
                 <a href="{{ url_for('admin.gerenciar_noticias') }}" class="btn btn-primary">Gerenciar Notícias</a>
             </div>
         </div>
@@ -47,7 +46,19 @@
                 <i class="fab fa-youtube fa-3x text-info mb-3"></i>
                 <h5 class="card-title">Vídeos</h5>
                 <p class="card-text">Cadastre os vídeos do canal da comunidade (YouTube/Vimeo).</p>
-                <a href="#" class="btn btn-info">Gerenciar Vídeos</a> <!-- TODO: Apontar para a rota correta -->
+                <a href="{{ url_for('admin.gerenciar_videos') }}" class="btn btn-info">Gerenciar Vídeos</a>
+            </div>
+        </div>
+    </div>
+    
+    {# --- NOVO CARD DO CARROSSEL ADICIONADO AQUI --- #}
+    <div class="col-md-4 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-images fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Carrossel</h5>
+                <p class="card-text">Gerencie as imagens rotativas do banner da página inicial.</p>
+                <a href="{{ url_for('admin.gerenciar_carousel') }}" class="btn btn-warning">Gerenciar Carrossel</a>
             </div>
         </div>
     </div>

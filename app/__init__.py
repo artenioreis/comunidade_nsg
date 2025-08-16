@@ -6,7 +6,7 @@ from flask_migrate import Migrate
 from flask_login import LoginManager
 from config import Config
 from datetime import datetime
-import locale  # <--- 1. IMPORTE O MÓDULO LOCALE
+import locale
 
 # Instanciando as extensões
 db = SQLAlchemy()
@@ -21,19 +21,16 @@ def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
     
-    # --- 2. DEFININDO A LOCALIDADE PARA PORTUGUÊS DO BRASIL ---
+    # Define a localidade para Português do Brasil para formatação de datas
     try:
-        # Tenta a localidade padrão para sistemas baseados em Unix (Linux, macOS)
         locale.setlocale(locale.LC_TIME, 'pt_BR.UTF-8')
     except locale.Error:
         try:
-            # Tenta a localidade padrão para sistemas Windows
             locale.setlocale(locale.LC_TIME, 'Portuguese_Brazil')
         except locale.Error:
-            # Se ambos falharem, avisa no console, mas não quebra a aplicação
             print("Aviso: Localidade 'pt_BR.UTF-8' ou 'Portuguese_Brazil' não encontrada. Os meses serão exibidos em inglês.")
-    # -------------------------------------------------------------
 
+    # Garante que as pastas necessárias existam
     try:
         os.makedirs(app.instance_path)
     except OSError:
@@ -44,22 +41,38 @@ def create_app(config_class=Config):
     except OSError:
         pass
 
+    # Inicializa as extensões com a app
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
 
+    # --- Context Processors ---
+    
     @app.context_processor
     def inject_now():
         """Injeta a data/hora atual em todos os templates."""
         return {'now': datetime.utcnow()}
 
-    # Importa e registra os Blueprints (rotas)
+    @app.context_processor
+    def inject_social_links():
+        """Injeta os links das redes sociais em todos os templates."""
+        return dict(
+            SOCIAL_FACEBOOK=app.config.get('SOCIAL_FACEBOOK'),
+            SOCIAL_INSTAGRAM=app.config.get('SOCIAL_INSTAGRAM'),
+            SOCIAL_YOUTUBE=app.config.get('SOCIAL_YOUTUBE')
+        )
+
+    # --- Blueprints (Rotas) ---
+    
+    # Importa e registra o blueprint do frontend
     from app.routes.frontend import bp as frontend_bp
     app.register_blueprint(frontend_bp)
 
+    # Importa e registra o blueprint do painel administrativo
     from app.routes.admin import bp as admin_bp
     app.register_blueprint(admin_bp, url_prefix='/admin')
 
     return app
 
+# Importa os modelos para que o Flask-Migrate os reconheça
 from app import models

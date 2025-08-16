@@ -1,0 +1,48 @@
+{% extends "admin_layout.html" %}
+{% block title %}Gerenciar Carrossel{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Gerenciar Carrossel da Página Inicial</h1>
+
+<!-- Formulário de Upload -->
+<div class="card mb-4">
+    <div class="card-header">Adicionar Nova Imagem ao Carrossel</div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="imagem" class="form-label">Arquivo de Imagem (Recomendado: 1920x800 pixels)</label>
+                <input class="form-control" type="file" id="imagem" name="imagem" accept="image/png, image/jpeg" required>
+            </div>
+            <div class="mb-3">
+                <label for="titulo" class="form-label">Título (Opcional)</label>
+                <input type="text" class="form-control" id="titulo" name="titulo" placeholder="Ex: Santa Missa de Corpus Christi">
+            </div>
+            <div class="mb-3">
+                <label for="legenda" class="form-label">Legenda (Opcional)</label>
+                <input type="text" class="form-control" id="legenda" name="legenda" placeholder="Ex: Venha celebrar conosco neste domingo às 10h.">
+            </div>
+            <button type="submit" class="btn btn-primary">Enviar Imagem</button>
+        </form>
+    </div>
+</div>
+
+<!-- Imagens Existentes -->
+<h3 class="h4">Imagens Atuais no Carrossel</h3>
+<div class="row">
+    {% for slide in slides %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <img src="{{ url_for('static', filename='uploads/' + slide.imagem_arquivo) }}" class="card-img-top">
+            <div class="card-body">
+                <p class="card-text"><strong>Título:</strong> {{ slide.titulo or 'N/A' }}</p>
+                <p class="card-text"><strong>Legenda:</strong> {{ slide.legenda or 'N/A' }}</p>
+                <form action="{{ url_for('admin.excluir_slide', id=slide.id) }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta imagem?');">
+                    <button type="submit" class="btn btn-sm btn-danger w-100">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhuma imagem no carrossel. Use o formulário acima para adicionar a primeira.</p>
+    {% endfor %}
+</div>
+{% endblock %}

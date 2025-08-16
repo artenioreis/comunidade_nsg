@@ -3,13 +3,45 @@
 {% block title %}Página Inicial - {{ super() }}{% endblock %}
 
 {% block content %}
-<!-- Banner -->
+<!-- Carrossel -->
+{% if slides %}
+<div id="heroCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        {% for slide in slides %}
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ loop.index0 }}" class="{{ 'active' if loop.first }}" aria-current="{{ 'true' if loop.first }}" aria-label="Slide {{ loop.index }}"></button>
+        {% endfor %}
+    </div>
+    <div class="carousel-inner">
+        {% for slide in slides %}
+        <div class="carousel-item {{ 'active' if loop.first }}">
+            <img src="{{ url_for('static', filename='uploads/' + slide.imagem_arquivo) }}" class="d-block w-100" alt="{{ slide.titulo or 'Slide do Carrossel' }}" style="max-height: 500px; object-fit: cover;">
+            {% if slide.titulo or slide.legenda %}
+            <div class="carousel-caption d-none d-md-block">
+                {% if slide.titulo %}<h5>{{ slide.titulo }}</h5>{% endif %}
+                {% if slide.legenda %}<p>{{ slide.legenda }}</p>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Próximo</span>
+    </button>
+</div>
+{% else %}
+<!-- Banner Padrão (caso não haja imagens no carrossel) -->
 <div class="p-5 mb-4 bg-light rounded-3 text-center">
     <div class="container-fluid py-5">
-        <h1 class="display-5 fw-bold">Bem-vindo à nossa Comunidade!</h1>
-        <p class="fs-4">Unidos na fé, esperança e caridade sob a proteção de Nossa Senhora das Graças.</p>
+        <h1 class="display-5 fw-bold">Comunidade Nossa Senhora das Graças</h1>
     </div>
 </div>
+{% endif %}
+
 
 <!-- 1. Seção: Últimas Notícias -->
 <section id="noticias" class="mb-5">
@@ -71,16 +103,35 @@
     </div>
 </section>
 
-<!-- 3. Seção: Vídeos (Placeholder) -->
+<!-- 3. Seção: Vídeos em Destaque -->
 <section id="videos" class="mb-5">
     <h2 class="text-center mb-4 border-bottom pb-2">Vídeos em Destaque</h2>
-    <p class="text-center">Em breve, os vídeos mais recentes da comunidade estarão aqui.</p>
+    <div class="row">
+        {% for video in videos %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    {% set video_id = video.url_video.split('v=')[-1].split('&')[0] %}
+                    <div class="ratio ratio-16x9 mb-3">
+                        <iframe src="https://www.youtube.com/embed/{{ video_id }}" title="{{ video.titulo }}" allowfullscreen></iframe>
+                    </div>
+                    <h5 class="card-title">{{ video.titulo }}</h5>
+                    <p class="card-text">{{ video.descricao | truncate(100) }}</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <p class="text-center">Nenhum vídeo cadastrado no momento.</p>
+        </div>
+        {% endfor %}
+    </div>
     <div class="text-center mt-3">
         <a href="{{ url_for('frontend.videos') }}" class="btn btn-outline-secondary">Ver todos os vídeos</a>
     </div>
 </section>
 
-<!-- 4. Seção: Próximos Eventos (VERSÃO CORRIGIDA COM CARDS) -->
+<!-- 4. Seção: Próximos Eventos -->
 <section id="eventos" class="mb-5">
     <h2 class="text-center mb-4 border-bottom pb-2">Próximos Eventos</h2>
     <div class="row">
@@ -111,4 +162,5 @@
         <a href="{{ url_for('frontend.calendario') }}" class="btn btn-outline-secondary">Ver calendário completo</a>
     </div>
 </section>
+
 {% endblock %}

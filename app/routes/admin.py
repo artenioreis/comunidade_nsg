@@ -247,3 +247,98 @@ def excluir_foto(id):
     db.session.commit()
     flash('Foto excluída com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_fotos', album_id=album_id))
+# /comunidade_nsg/app/routes/admin.py
+
+# ... (todo o código anterior, incluindo o CRUD de Fotos) ...
+
+# --- 8. GERENCIAMENTO DE VÍDEOS (CRUD) ---
+@bp.route('/videos')
+@login_required
+def gerenciar_videos():
+    videos = Video.query.order_by(Video.id.desc()).all()
+    return render_template('admin/gerenciar_videos.html', videos=videos)
+
+@bp.route('/video/novo', methods=['GET', 'POST'])
+@login_required
+def novo_video():
+    if request.method == 'POST':
+        titulo = request.form.get('titulo')
+        url_video = request.form.get('url_video')
+        descricao = request.form.get('descricao')
+
+        if not titulo or not url_video:
+            flash('Título e URL do Vídeo são obrigatórios.', 'warning')
+            return render_template('admin/form_video.html', title="Novo Vídeo")
+
+        novo = Video(titulo=titulo, url_video=url_video, descricao=descricao)
+        db.session.add(novo)
+        db.session.commit()
+        flash('Vídeo cadastrado com sucesso!', 'success')
+        return redirect(url_for('admin.gerenciar_videos'))
+    return render_template('admin/form_video.html', title="Novo Vídeo")
+
+@bp.route('/video/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+def editar_video(id):
+    video = Video.query.get_or_404(id)
+    if request.method == 'POST':
+        video.titulo = request.form.get('titulo')
+        video.url_video = request.form.get('url_video')
+        video.descricao = request.form.get('descricao')
+        db.session.commit()
+        flash('Vídeo atualizado com sucesso!', 'success')
+        return redirect(url_for('admin.gerenciar_videos'))
+    return render_template('admin/form_video.html', title="Editar Vídeo", video=video)
+
+@bp.route('/video/excluir/<int:id>', methods=['POST'])
+@login_required
+def excluir_video(id):
+    video = Video.query.get_or_404(id)
+    db.session.delete(video)
+    db.session.commit()
+    flash('Vídeo excluído com sucesso!', 'success')
+    return redirect(url_for('admin.gerenciar_videos'))
+
+# /comunidade_nsg/app/routes/admin.py
+
+# ... (depois do CRUD de Vídeos) ...
+from app.models import CarouselSlide # Adicione este import no topo do arquivo junto com os outros models
+
+# --- 9. GERENCIAMENTO DO CARROSSEL ---
+@bp.route('/carousel', methods=['GET', 'POST'])
+@login_required
+def gerenciar_carousel():
+    if request.method == 'POST':
+        imagem = request.files.get('imagem')
+        if not imagem or imagem.filename == '':
+            flash('Nenhum arquivo de imagem foi selecionado.', 'warning')
+            return redirect(url_for('admin.gerenciar_carousel'))
+        
+        filename = save_picture(imagem, output_size=(1920, 800)) # Imagem maior para o banner
+        if filename:
+            titulo = request.form.get('titulo')
+            legenda = request.form.get('legenda')
+            novo_slide = CarouselSlide(imagem_arquivo=filename, titulo=titulo, legenda=legenda)
+            db.session.add(novo_slide)
+            db.session.commit()
+            flash('Imagem adicionada ao carrossel com sucesso!', 'success')
+        else:
+            flash('Falha ao processar a imagem.', 'danger')
+        return redirect(url_for('admin.gerenciar_carousel'))
+
+    slides = CarouselSlide.query.order_by(CarouselSlide.id.desc()).all()
+    return render_template('admin/gerenciar_carousel.html', slides=slides)
+
+@bp.route('/carousel/excluir/<int:id>', methods=['POST'])
+@login_required
+def excluir_slide(id):
+    slide = CarouselSlide.query.get_or_404(id)
+    # Deleta o arquivo do disco
+    try:
+        os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], slide.imagem_arquivo))
+    except FileNotFoundError:
+        pass
+    db.session.delete(slide)
+    db.session.commit()
+    flash('Imagem removida do carrossel com sucesso!', 'success')
+    return redirect(url_for('admin.gerenciar_carousel'))

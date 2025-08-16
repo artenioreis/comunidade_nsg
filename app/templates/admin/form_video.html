@@ -1,0 +1,24 @@
+{% extends "admin_layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">{{ title }}</h1>
+
+<form method="POST" action="">
+    <div class="mb-3">
+        <label for="titulo" class="form-label">Título do Vídeo</label>
+        <input type="text" class="form-control" id="titulo" name="titulo" value="{{ video.titulo if video else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="url_video" class="form-label">URL do Vídeo</label>
+        <input type="url" class="form-control" id="url_video" name="url_video" value="{{ video.url_video if video else '' }}" placeholder="https://www.youtube.com/watch?v=..." required>
+        <small class="form-text text-muted">Cole a URL completa do vídeo do YouTube ou Vimeo aqui.</small>
+    </div>
+    <div class="mb-3">
+        <label for="descricao" class="form-label">Descrição (Opcional)</label>
+        <textarea class="form-control" id="descricao" name="descricao" rows="3">{{ video.descricao if video else '' }}</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{{ url_for('admin.gerenciar_videos') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

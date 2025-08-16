@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}Vídeos da Comunidade{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4 border-bottom pb-2">Vídeos</h1>
+    <p class="lead mb-5">Assista às missas, homilias e eventos gravados da nossa comunidade.</p>
+
+    <div class="row">
+        {% for video in videos %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    {% set video_id = video.url_video.split('v=')[-1].split('&')[0] %}
+                    <div class="ratio ratio-16x9 mb-3">
+                        <iframe src="https://www.youtube.com/embed/{{ video_id }}" title="{{ video.titulo }}" allowfullscreen></iframe>
+                    </div>
+                    <h5 class="card-title">{{ video.titulo }}</h5>
+                    <p class="card-text">{{ video.descricao }}</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <p class="text-center">Nenhum vídeo cadastrado no momento.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

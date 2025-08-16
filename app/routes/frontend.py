@@ -1,6 +1,6 @@
 # /comunidade_nsg/app/routes/frontend.py
 from flask import render_template, Blueprint
-from app.models import Noticia, Album, Video, Evento
+from app.models import Noticia, Album, Video, Evento, CarouselSlide
 from datetime import datetime
 
 bp = Blueprint('frontend', __name__)
@@ -9,13 +9,18 @@ bp = Blueprint('frontend', __name__)
 def index():
     ultimas_noticias = Noticia.query.order_by(Noticia.data_publicacao.desc()).limit(3).all()
     proximos_eventos = Evento.query.filter(Evento.data_evento >= datetime.utcnow()).order_by(Evento.data_evento.asc()).limit(3).all()
-    # --- VERIFIQUE ESTA LINHA ---
     albuns_recentes = Album.query.order_by(Album.id.desc()).limit(3).all()
-    # ---------------------------
+    videos_recentes = Video.query.order_by(Video.id.desc()).limit(3).all()
+    slides = CarouselSlide.query.order_by(CarouselSlide.id.desc()).all()
+    
     return render_template('frontend/index.html', 
-                           noticias=ultimas_noticias, 
+                           noticias=ultimas_noticias,
                            eventos=proximos_eventos,
-                           albuns=albuns_recentes)
+                           albuns=albuns_recentes,
+                           videos=videos_recentes,
+                           slides=slides)
+
+# ... (resto das rotas: noticias, noticia_detalhe, galeria, etc. permanecem as mesmas) ...
 
 @bp.route('/noticias')
 def noticias():
@@ -32,7 +37,6 @@ def galeria():
     albuns = Album.query.order_by(Album.id.desc()).all()
     return render_template('frontend/galeria.html', albuns=albuns) 
 
-# ROTA CRÍTICA PARA A GALERIA DE ÁLBUNS
 @bp.route('/galeria/<int:id>')
 def album_detalhe(id):
     album = Album.query.get_or_404(id)
@@ -40,7 +44,8 @@ def album_detalhe(id):
 
 @bp.route('/videos')
 def videos():
-    return render_template('frontend/videos.html')
+    todos_videos = Video.query.order_by(Video.id.desc()).all()
+    return render_template('frontend/videos.html', videos=todos_videos)
 
 @bp.route('/calendario')
 def calendario():

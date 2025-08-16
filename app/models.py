@@ -49,3 +49,17 @@ class Evento(db.Model):
     titulo = db.Column(db.String(120), nullable=False)
     descricao = db.Column(db.Text)
     data_evento = db.Column(db.DateTime, nullable=False)
+    
+    # /comunidade_nsg/app/models.py
+
+# ... (depois da classe Evento) ...
+
+# Modelo para as imagens do carrossel da página inicial
+class CarouselSlide(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    imagem_arquivo = db.Column(db.String(120), nullable=False) # Nome do arquivo da imagem
+    titulo = db.Column(db.String(120), nullable=True)         # Título opcional sobre a imagem
+    legenda = db.Column(db.String(200), nullable=True)        # Legenda/descrição opcional
+
+    def __repr__(self):
+        return f'<CarouselSlide {self.imagem_arquivo}>'
