@@ -7,11 +7,14 @@
     <h1 class="h2">Dashboard</h1>
 </div>
 
-<p>Bem-vindo ao painel de gerenciamento do site da Comunidade Nossa Senhora das Graças. Use os links abaixo para gerenciar o conteúdo.</p>
+<p>Bem-vindo ao painel de gerenciamento do site da Paróquia Nossa Senhora das Graças. Use os links abaixo para gerenciar o conteúdo.</p>
 
 <div class="row my-4">
+    
+    <!-- PRIMEIRA LINHA: CONTEÚDO PRINCIPAL -->
+
     <div class="col-md-4 mb-3">
-        <div class="card text-center">
+        <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-newspaper fa-3x text-primary mb-3"></i>
                 <h5 class="card-title">Notícias</h5>
@@ -20,8 +23,9 @@
             </div>
         </div>
     </div>
+
     <div class="col-md-4 mb-3">
-        <div class="card text-center">
+        <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-images fa-3x text-success mb-3"></i>
                 <h5 class="card-title">Galeria de Fotos</h5>
@@ -30,18 +34,9 @@
             </div>
         </div>
     </div>
+
     <div class="col-md-4 mb-3">
-        <div class="card text-center">
-            <div class="card-body">
-                <i class="fas fa-calendar-alt fa-3x text-danger mb-3"></i>
-                <h5 class="card-title">Calendário</h5>
-                <p class="card-text">Gerencie os próximos eventos, missas e celebrações.</p>
-                <a href="{{ url_for('admin.gerenciar_eventos') }}" class="btn btn-danger">Gerenciar Eventos</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card text-center">
+        <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fab fa-youtube fa-3x text-info mb-3"></i>
                 <h5 class="card-title">Vídeos</h5>
@@ -50,10 +45,22 @@
             </div>
         </div>
     </div>
-    
-    {# --- NOVO CARD DO CARROSSEL ADICIONADO AQUI --- #}
+
+    <!-- SEGUNDA LINHA: CALENDÁRIO E ELEMENTOS DO SITE -->
+
     <div class="col-md-4 mb-3">
-        <div class="card text-center">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-calendar-alt fa-3x text-danger mb-3"></i>
+                <h5 class="card-title">Calendário</h5>
+                <p class="card-text">Gerencie os próximos eventos, missas e celebrações.</p>
+                <a href="{{ url_for('admin.gerenciar_eventos') }}" class="btn btn-danger">Gerenciar Eventos</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-images fa-3x text-warning mb-3"></i>
                 <h5 class="card-title">Carrossel</h5>
@@ -62,5 +69,17 @@
             </div>
         </div>
     </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-handshake fa-3x text-secondary mb-3"></i>
+                <h5 class="card-title">Apoiadores</h5>
+                <p class="card-text">Gerencie os logos dos parceiros que apoiam a comunidade.</p>
+                <a href="{{ url_for('admin.gerenciar_parceiros') }}" class="btn btn-secondary">Gerenciar Apoiadores</a>
+            </div>
+        </div>
+    </div>
+    
 </div>
 {% endblock %}

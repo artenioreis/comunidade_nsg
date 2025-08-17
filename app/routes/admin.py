@@ -342,3 +342,47 @@ def excluir_slide(id):
     db.session.commit()
     flash('Imagem removida do carrossel com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_carousel'))
+
+# /comunidade_nsg/app/routes/admin.py
+
+# ... (depois do CRUD do Carrossel) ...
+from app.models import Partner # Adicione este import no topo do arquivo junto com os outros models
+
+# --- 10. GERENCIAMENTO DE PARCEIROS/APOIADORES ---
+@bp.route('/parceiros', methods=['GET', 'POST'])
+@login_required
+def gerenciar_parceiros():
+    if request.method == 'POST':
+        logo = request.files.get('logo')
+        nome = request.form.get('nome')
+        link_site = request.form.get('link_site')
+
+        if not logo or logo.filename == '' or not nome:
+            flash('O nome e o logo do parceiro são obrigatórios.', 'warning')
+            return redirect(url_for('admin.gerenciar_parceiros'))
+
+        filename = save_picture(logo, output_size=(400, 400)) # Tamanho bom para logos
+        if filename:
+            novo_parceiro = Partner(nome=nome, logo_arquivo=filename, link_site=link_site)
+            db.session.add(novo_parceiro)
+            db.session.commit()
+            flash('Parceiro adicionado com sucesso!', 'success')
+        else:
+            flash('Falha ao processar a imagem do logo.', 'danger')
+        return redirect(url_for('admin.gerenciar_parceiros'))
+
+    parceiros = Partner.query.order_by(Partner.nome.asc()).all()
+    return render_template('admin/gerenciar_parceiros.html', parceiros=parceiros)
+
+@bp.route('/parceiro/excluir/<int:id>', methods=['POST'])
+@login_required
+def excluir_parceiro(id):
+    parceiro = Partner.query.get_or_404(id)
+    try:
+        os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], parceiro.logo_arquivo))
+    except FileNotFoundError:
+        pass
+    db.session.delete(parceiro)
+    db.session.commit()
+    flash('Parceiro removido com sucesso!', 'success')
+    return redirect(url_for('admin.gerenciar_parceiros'))

@@ -63,3 +63,17 @@ class CarouselSlide(db.Model):
 
     def __repr__(self):
         return f'<CarouselSlide {self.imagem_arquivo}>'
+    
+    # /comunidade_nsg/app/models.py
+
+# ... (depois da classe CarouselSlide) ...
+
+# Modelo para os logos dos parceiros
+class Partner(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    nome = db.Column(db.String(120), nullable=False)
+    logo_arquivo = db.Column(db.String(120), nullable=False) # Nome do arquivo do logo
+    link_site = db.Column(db.String(200), nullable=True)     # Link opcional para o site do parceiro
+
+    def __repr__(self):
+        return f'<Partner {self.nome}>'

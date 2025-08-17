@@ -3,30 +3,87 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Paróquia N. S. das Graças, Pirambu{% endblock %}</title>
+    <title>{% block title %}Paróquia Nossa Senhora das Graças, Pirambu{% endblock %}</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <!-- Font Awesome (para ícones) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <!-- Estilo personalizado -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
     <style>
         /* Cores suaves inspiradas na temática */
-        body { background-color: #bfddfae0; }
+        body { background-color: #deeefdf3; }
         .navbar { background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
         .footer { background-color: #3f51b5; color: white; } /* Azul mariano */
         .card-header, .btn-primary { background-color: #3f51b5; border-color: #3f51b5; }
         .btn-primary:hover { background-color: #303f9f; border-color: #303f9f; }
         .text-primary { color: #3f51b5 !important; }
+
+        /* CSS para o carrossel do topo */
+        #heroCarousel {
+            width: 100%;
+            height: auto;
+        }
+
+        /* CSS para o carrossel de logos dos apoiadores */
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-250px * {{ parceiros|length if parceiros else 0 }})) }
+        }
+        .logo-slider {
+            background: white;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, .125);
+            height: 100px;
+            margin: auto;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+        }
+        .logo-slider::before,
+        .logo-slider::after {
+            background: linear-gradient(to right, rgba(248,249,250,1) 0%, rgba(248,249,250,0) 100%);
+            content: "";
+            height: 100px;
+            position: absolute;
+            width: 100px;
+            z-index: 2;
+        }
+        .logo-slider::after { right: 0; top: 0; transform: rotateZ(180deg); }
+        .logo-slider::before { left: 0; top: 0; }
+        .logo-slide-track {
+            animation: scroll 40s linear infinite;
+            display: flex;
+            width: calc(250px * {{ (parceiros|length * 2) if parceiros else 0 }});
+        }
+        .slide {
+            height: 100px;
+            width: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        /* --- CORREÇÃO APLICADA AQUI --- */
+        .slide img {
+            max-width: 100%;
+            max-height: 70px;
+            /* A linha 'filter: grayscale(1);' foi removida */
+            transition: 0.3s;
+        }
+        .slide img:hover {
+            transform: scale(1.1); /* Mantemos o efeito de zoom */
+        }
     </style>
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
         <div class="container">
-            {# --- NOME ALTERADO AQUI --- #}
-            <a class="navbar-brand" href="{{ url_for('frontend.index') }}">
-                <i class="fas fa-church"></i> Paróquia N. S. das Graças, Pirambu
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('frontend.index') }}">
+                <img src="{{ url_for('static', filename='img/logo.jpg') }}" alt="Logo da Paróquia" height="45" class="me-3">
+                <span style="line-height: 1.2;">Paróquia Nossa Senhora<br>das Graças, Pirambu</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
@@ -41,25 +98,13 @@
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.sobre') }}">Sobre Nós</a></li>
                     
                     {% if SOCIAL_INSTAGRAM and SOCIAL_INSTAGRAM != '#' %}
-                    <li class="nav-item ms-lg-3">
-                        <a class="nav-link" href="{{ SOCIAL_INSTAGRAM }}" target="_blank" title="Instagram">
-                            <i class="fab fa-instagram fa-lg"></i>
-                        </a>
-                    </li>
+                    <li class="nav-item ms-lg-3"><a class="nav-link" href="{{ SOCIAL_INSTAGRAM }}" target="_blank" title="Instagram"><i class="fab fa-instagram fa-lg"></i></a></li>
                     {% endif %}
                     {% if SOCIAL_FACEBOOK and SOCIAL_FACEBOOK != '#' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ SOCIAL_FACEBOOK }}" target="_blank" title="Facebook">
-                            <i class="fab fa-facebook-f fa-lg"></i>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ SOCIAL_FACEBOOK }}" target="_blank" title="Facebook"><i class="fab fa-facebook-f fa-lg"></i></a></li>
                     {% endif %}
                     {% if SOCIAL_YOUTUBE and SOCIAL_YOUTUBE != '#' %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ SOCIAL_YOUTUBE }}" target="_blank" title="YouTube">
-                            <i class="fab fa-youtube fa-lg"></i>
-                        </a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ SOCIAL_YOUTUBE }}" target="_blank" title="YouTube"><i class="fab fa-youtube fa-lg"></i></a></li>
                     {% endif %}
                 </ul>
             </div>
@@ -72,14 +117,17 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer mt-auto py-3">
+    <footer class="footer mt-auto py-4">
         <div class="container text-center">
-            {# --- NOME ALTERADO AQUI --- #}
-            <span>&copy; {{ now.year }} Paróquia Nossa Senhora das Graças, Pirambu 
-         Endereço: Rua Nossa Senhora das Graças, 255
-         Bairro: Pirambu CEP: 60310-770 Cidade: Fortaleza-CE
-         WhatsApp:(85) 99778-2402
-         Email:paroquiansdgpirambu1@gmail.com</span>
+            <h5 class="mb-3">Paróquia Nossa Senhora das Graças, Pirambu</h5>
+            <p class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>Rua Nossa Senhora das Graças, 255 - Pirambu<br>Fortaleza-CE, CEP: 60310-770</p>
+            <p class="mb-3">
+                <i class="fab fa-whatsapp me-2"></i><a href="https://wa.me/5585997782402" target="_blank" class="text-white text-decoration-none">(85) 99778-2402</a>
+                <span class="mx-2">|</span>
+                <i class="fas fa-envelope me-2"></i><a href="mailto:paroquiansdgpirambu1@gmail.com" class="text-white text-decoration-none">paroquiansdgpirambu1@gmail.com</a>
+            </p>
+            <hr class="w-50 mx-auto" style="opacity: 0.25;">
+            <small>&copy; {{ now.year }} - Todos os direitos reservados</small>
         </div>
     </footer>
 

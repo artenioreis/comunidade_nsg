@@ -3,7 +3,7 @@
 {% block title %}Página Inicial - {{ super() }}{% endblock %}
 
 {% block content %}
-<!-- Carrossel -->
+<!-- Carrossel / Banner -->
 {% if slides %}
 <div id="heroCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
     <div class="carousel-indicators">
@@ -14,7 +14,7 @@
     <div class="carousel-inner">
         {% for slide in slides %}
         <div class="carousel-item {{ 'active' if loop.first }}">
-            <img src="{{ url_for('static', filename='uploads/' + slide.imagem_arquivo) }}" class="d-block w-100" alt="{{ slide.titulo or 'Slide do Carrossel' }}" style="max-height: 500px; object-fit: cover;">
+            <img src="{{ url_for('static', filename='uploads/' + slide.imagem_arquivo) }}" class="d-block w-100" alt="{{ slide.titulo or 'Slide do Carrossel' }}" style="max-height: 500px; object-fit: cover; border-radius: .25rem;">
             {% if slide.titulo or slide.legenda %}
             <div class="carousel-caption d-none d-md-block">
                 {% if slide.titulo %}<h5>{{ slide.titulo }}</h5>{% endif %}
@@ -34,10 +34,10 @@
     </button>
 </div>
 {% else %}
-<!-- Banner Padrão (caso não haja imagens no carrossel) -->
+<!-- Banner Padrão -->
 <div class="p-5 mb-4 bg-light rounded-3 text-center">
     <div class="container-fluid py-5">
-        <h1 class="display-5 fw-bold">Comunidade Nossa Senhora das Graças</h1>
+        <h1 class="display-5 fw-bold">Paróquia Nossa Senhora das Graças, Pirambu</h1>
     </div>
 </div>
 {% endif %}
@@ -163,4 +163,33 @@
     </div>
 </section>
 
+<!-- 5. Seção: Quem nos Apoia -->
+<section id="apoiadores" class="py-5 bg-light">
+    {# A classe 'container' aqui dentro garante que o conteúdo desta seção seja centralizado #}
+    <div class="container">
+        <h2 class="text-center mb-4 border-bottom pb-2">Quem nos Apoia</h2>
+        {% if parceiros %}
+        <div class="logo-slider">
+            <div class="logo-slide-track">
+                {% for parceiro in parceiros %}
+                <div class="slide">
+                    <a href="{{ parceiro.link_site or '#' }}" target="_blank">
+                        <img src="{{ url_for('static', filename='uploads/' + parceiro.logo_arquivo) }}" alt="{{ parceiro.nome }}" />
+                    </a>
+                </div>
+                {% endfor %}
+                {% for parceiro in parceiros %}
+                <div class="slide">
+                    <a href="{{ parceiro.link_site or '#' }}" target="_blank">
+                        <img src="{{ url_for('static', filename='uploads/' + parceiro.logo_arquivo) }}" alt="{{ parceiro.nome }}" />
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">Seja o primeiro a apoiar nossa comunidade.</p>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

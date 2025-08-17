@@ -1,0 +1,47 @@
+{% extends "admin_layout.html" %}
+{% block title %}Gerenciar Apoiadores{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Gerenciar Apoiadores / Parceiros</h1>
+
+<div class="card mb-4">
+    <div class="card-header">Adicionar Novo Apoiador</div>
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="nome" class="form-label">Nome do Apoiador</label>
+                    <input type="text" class="form-control" id="nome" name="nome" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="logo" class="form-label">Logo do Apoiador</label>
+                    <input class="form-control" type="file" id="logo" name="logo" accept="image/png, image/jpeg" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="link_site" class="form-label">Link do Site (Opcional)</label>
+                    <input type="url" class="form-control" id="link_site" name="link_site" placeholder="https://...">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Adicionar Apoiador</button>
+        </form>
+    </div>
+</div>
+
+<h3 class="h4">Apoiadores Atuais</h3>
+<div class="row">
+    {% for parceiro in parceiros %}
+    <div class="col-md-3 mb-4">
+        <div class="card text-center">
+            <img src="{{ url_for('static', filename='uploads/' + parceiro.logo_arquivo) }}" class="card-img-top p-3" style="height: 150px; object-fit: contain;">
+            <div class="card-body">
+                <h5 class="card-title">{{ parceiro.nome }}</h5>
+                <form action="{{ url_for('admin.excluir_parceiro', id=parceiro.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
+                    <button type="submit" class="btn btn-sm btn-danger w-100">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">Nenhum apoiador cadastrado.</p>
+    {% endfor %}
+</div>
+{% endblock %}

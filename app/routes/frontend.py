@@ -1,26 +1,27 @@
 # /comunidade_nsg/app/routes/frontend.py
 from flask import render_template, Blueprint
-from app.models import Noticia, Album, Video, Evento, CarouselSlide
+from app.models import Noticia, Album, Video, Evento, CarouselSlide, Partner
 from datetime import datetime
 
 bp = Blueprint('frontend', __name__)
 
 @bp.route('/')
 def index():
+    # Busca todos os dados necessários para a página inicial
     ultimas_noticias = Noticia.query.order_by(Noticia.data_publicacao.desc()).limit(3).all()
     proximos_eventos = Evento.query.filter(Evento.data_evento >= datetime.utcnow()).order_by(Evento.data_evento.asc()).limit(3).all()
     albuns_recentes = Album.query.order_by(Album.id.desc()).limit(3).all()
     videos_recentes = Video.query.order_by(Video.id.desc()).limit(3).all()
     slides = CarouselSlide.query.order_by(CarouselSlide.id.desc()).all()
+    parceiros = Partner.query.all()
     
     return render_template('frontend/index.html', 
                            noticias=ultimas_noticias,
                            eventos=proximos_eventos,
                            albuns=albuns_recentes,
                            videos=videos_recentes,
-                           slides=slides)
-
-# ... (resto das rotas: noticias, noticia_detalhe, galeria, etc. permanecem as mesmas) ...
+                           slides=slides,
+                           parceiros=parceiros)
 
 @bp.route('/noticias')
 def noticias():
