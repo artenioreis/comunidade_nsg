@@ -2,8 +2,6 @@
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
-# --- CORREÇÃO APLICADA AQUI ---
-# Importamos a instância 'db' e 'login_manager' do módulo 'app' (o __init__.py)
 from app import db, login_manager 
 
 @login_manager.user_loader
@@ -64,33 +62,33 @@ class Partner(db.Model):
     logo_arquivo = db.Column(db.String(120), nullable=False)
     link_site = db.Column(db.String(200), nullable=True)
 
-# /comunidade_nsg/app/models.py
-
 class LiturgiaDiaria(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     data_liturgia = db.Column(db.Date, unique=True, nullable=False)
     cor_liturgica = db.Column(db.String(50))
     titulo_celebracao = db.Column(db.String(200))
-
     primeira_leitura_ref = db.Column(db.String(100))
     primeira_leitura_texto = db.Column(db.Text)
-    audio_leitura1 = db.Column(db.String(120), nullable=True) # <-- NOVO
-
+    audio_leitura1 = db.Column(db.String(120), nullable=True)
     salmo_ref = db.Column(db.String(100))
     salmo_texto = db.Column(db.Text)
-    audio_salmo = db.Column(db.String(120), nullable=True) # <-- NOVO
-
+    audio_salmo = db.Column(db.String(120), nullable=True)
     segunda_leitura_ref = db.Column(db.String(100), nullable=True)
     segunda_leitura_texto = db.Column(db.Text, nullable=True)
-    audio_leitura2 = db.Column(db.String(120), nullable=True) # <-- NOVO
-
+    audio_leitura2 = db.Column(db.String(120), nullable=True)
     evangelho_ref = db.Column(db.String(100))
     evangelho_texto = db.Column(db.Text)
-    audio_evangelho = db.Column(db.String(120), nullable=True) # <-- NOVO
+    audio_evangelho = db.Column(db.String(120), nullable=True)
 
-    # Campos antigos removidos para simplificar, já que agora temos áudio por leitura
-    # audio_url = db.Column(db.String(255), nullable=True)
-    # reflexao_url = db.Column(db.String(255), nullable=True)
+# --- MODELO QUE ESTAVA FALTANDO ---
+class Popup(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ativo = db.Column(db.Boolean, default=False)
+    titulo = db.Column(db.String(120), nullable=False)
+    conteudo = db.Column(db.Text, nullable=False)
+    imagem_arquivo = db.Column(db.String(120), nullable=True)
+    link_botao = db.Column(db.String(255), nullable=True)
+    texto_botao = db.Column(db.String(50), nullable=True)
 
     def __repr__(self):
-        return f'<LiturgiaDiaria {self.data_liturgia.strftime("%Y-%m-%d")}>'
+        return f'<Popup {self.titulo}>'

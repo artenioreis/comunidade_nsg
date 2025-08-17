@@ -21,72 +21,30 @@
         .text-primary { color: #3f51b5 !important; }
 
         /* CSS para o carrossel do topo */
-        #heroCarousel {
-            width: 100%;
-            height: auto;
-        }
+        #heroCarousel { width: 100%; height: auto; }
 
-        /* CSS para o carrossel de logos dos apoiadores */
-        @keyframes scroll {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(calc(-250px * {{ parceiros|length if parceiros else 0 }})) }
-        }
-        .logo-slider {
-            background: white;
-            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, .125);
-            height: 100px;
-            margin: auto;
-            overflow: hidden;
-            position: relative;
-            width: 100%;
-        }
-        .logo-slider::before,
-        .logo-slider::after {
-            background: linear-gradient(to right, rgba(248,249,250,1) 0%, rgba(248,249,250,0) 100%);
-            content: "";
-            height: 100px;
-            position: absolute;
-            width: 100px;
-            z-index: 2;
-        }
-        .logo-slider::after { right: 0; top: 0; transform: rotateZ(180deg); }
-        .logo-slider::before { left: 0; top: 0; }
-        .logo-slide-track {
-            animation: scroll 40s linear infinite;
-            display: flex;
-            width: calc(250px * {{ (parceiros|length * 2) if parceiros else 0 }});
-        }
-        .slide {
-            height: 100px;
-            width: 250px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 15px;
-        }
-
-        /* --- CORREÇÃO APLICADA AQUI --- */
-        .slide img {
-            max-width: 100%;
-            max-height: 70px;
-            /* A linha 'filter: grayscale(1);' foi removida */
-            transition: 0.3s;
-        }
-        .slide img:hover {
-            transform: scale(1.1); /* Mantemos o efeito de zoom */
-        }
-        /* --- CORES LITÚRGICAS DINÂMICAS --- */
+        /* Cores Litúrgicas Dinâmicas */
         .liturgia-branco { background-color: #FFFFFF; color: #212529 !important; border-bottom: 1px solid #dee2e6; }
         .liturgia-vermelho { background-color: #dc3545; color: white !important; }
         .liturgia-verde { background-color: #198754; color: white !important; }
         .liturgia-roxo { background-color: #6f42c1; color: white !important; }
         .liturgia-preto { background-color: #212529; color: white !important; }
         .liturgia-rosa { background-color: #d63384; color: white !important; }
+        .card-header[class*="liturgia-"] span, .card-header[class*="liturgia-"] strong { color: inherit !important; }
 
-/* Garante que links dentro do header colorido fiquem da cor correta */
-.card-header[class*="liturgia-"] span, .card-header[class*="liturgia-"] strong {
-    color: inherit !important;
-}
+        /* CSS para o carrossel de logos dos apoiadores */
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(-250px * {{ parceiros|length if parceiros else 0 }})) }
+        }
+        .logo-slider { background: white; box-shadow: 0 10px 20px -5px rgba(0, 0, 0, .125); height: 100px; margin: auto; overflow: hidden; position: relative; width: 100%; }
+        .logo-slider::before, .logo-slider::after { background: linear-gradient(to right, rgba(248,249,250,1) 0%, rgba(248,249,250,0) 100%); content: ""; height: 100px; position: absolute; width: 100px; z-index: 2; }
+        .logo-slider::after { right: 0; top: 0; transform: rotateZ(180deg); }
+        .logo-slider::before { left: 0; top: 0; }
+        .logo-slide-track { animation: scroll 40s linear infinite; display: flex; width: calc(250px * {{ (parceiros|length * 2) if parceiros else 0 }}); }
+        .slide { height: 100px; width: 250px; display: flex; align-items: center; justify-content: center; padding: 15px; }
+        .slide img { max-width: 100%; max-height: 70px; transition: 0.3s; }
+        .slide img:hover { transform: scale(1.1); }
     </style>
 </head>
 <body>
@@ -129,6 +87,32 @@
         {% block content %}{% endblock %}
     </main>
 
+    <!-- Modal Pop-up (HTML) -->
+    {% if active_popup %}
+    <div class="modal fade" id="sitePopup" tabindex="-1" aria-labelledby="sitePopupLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sitePopupLabel">{{ active_popup.titulo }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% if active_popup.imagem_arquivo %}
+                    <img src="{{ url_for('static', filename='uploads/' + active_popup.imagem_arquivo) }}" class="img-fluid rounded mb-3">
+                    {% endif %}
+                    <p>{{ active_popup.conteudo | safe }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    {% if active_popup.link_botao and active_popup.texto_botao %}
+                    <a href="{{ active_popup.link_botao }}" class="btn btn-primary">{{ active_popup.texto_botao }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Footer -->
     <footer class="footer mt-auto py-4">
         <div class="container text-center">
@@ -146,5 +130,23 @@
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+
+    <!-- Script para o Modal Pop-up -->
+    {% if active_popup %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Verifica se o pop-up já foi mostrado nesta sessão do navegador
+            if (!sessionStorage.getItem('popupShown')) {
+                // Prepara o modal para ser exibido
+                var siteModal = new bootstrap.Modal(document.getElementById('sitePopup'));
+                // Exibe o modal
+                siteModal.show();
+                // Marca na memória da sessão que o pop-up já foi exibido
+                sessionStorage.setItem('popupShown', 'true');
+            }
+        });
+    </script>
+    {% endif %}
+    
 </body>
 </html>

@@ -11,9 +11,9 @@
 
 <div class="row my-4">
     
-    <!-- PRIMEIRA LINHA: CONTEÚDO PRINCIPAL -->
+    <!-- PRIMEIRA LINHA: CONTEÚDO PRINCIPAL DO SITE -->
 
-    <div class="col-md-4 mb-3">
+    <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-newspaper fa-3x text-primary mb-3"></i>
@@ -24,7 +24,7 @@
         </div>
     </div>
 
-    <div class="col-md-4 mb-3">
+    <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-images fa-3x text-success mb-3"></i>
@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    <div class="col-md-4 mb-3">
+    <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fab fa-youtube fa-3x text-info mb-3"></i>
@@ -46,9 +46,9 @@
         </div>
     </div>
 
-    <!-- SEGUNDA LINHA: CALENDÁRIO E ELEMENTOS DO SITE -->
+    <!-- SEGUNDA LINHA: CALENDÁRIO E ELEMENTOS DINÂMICOS -->
 
-    <div class="col-md-4 mb-3">
+    <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-calendar-alt fa-3x text-danger mb-3"></i>
@@ -59,7 +59,7 @@
         </div>
     </div>
     
-    <div class="col-md-4 mb-3">
+    <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-images fa-3x text-warning mb-3"></i>
@@ -70,7 +70,7 @@
         </div>
     </div>
 
-    <div class="col-md-4 mb-3">
+    <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
                 <i class="fas fa-handshake fa-3x text-secondary mb-3"></i>
@@ -80,18 +80,30 @@
             </div>
         </div>
     </div>
-    
-</div>
 
-{# ... Adicione este bloco junto com os outros cards ... #}
-<div class="col-md-4 mb-3">
-    <div class="card text-center h-100">
-        <div class="card-body">
-            <i class="fas fa-book-bible fa-3x text-success mb-3"></i>
-            <h5 class="card-title">Liturgia Diária</h5>
-            <p class="card-text">Gerencie as leituras, salmos e evangelhos de cada dia.</p>
-            <a href="{{ url_for('admin.gerenciar_liturgias') }}" class="btn btn-success">Gerenciar Liturgia</a>
+    <!-- TERCEIRA LINHA: LITURGIA E POP-UP -->
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-book-bible fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Liturgia Diária</h5>
+                <p class="card-text">Gerencie as leituras, salmos e evangelhos de cada dia.</p>
+                <a href="{{ url_for('admin.gerenciar_liturgias') }}" class="btn btn-success">Gerenciar Liturgia</a>
+            </div>
         </div>
     </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-bullhorn fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Pop-up de Avisos</h5>
+                <p class="card-text">Configure um aviso importante para ser exibido aos visitantes.</p>
+                <a href="{{ url_for('admin.gerenciar_popup') }}" class="btn btn-info">Gerenciar Pop-up</a>
+            </div>
+        </div>
+    </div>
+
 </div>
 {% endblock %}

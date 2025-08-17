@@ -7,7 +7,7 @@ from PIL import Image
 from datetime import datetime
 
 from app import db
-from app.models import User, Noticia, Album, Foto, Video, Evento, CarouselSlide, Partner, LiturgiaDiaria
+from app.models import User, Noticia, Album, Foto, Video, Evento, CarouselSlide, Partner, LiturgiaDiaria, Popup
 
 bp = Blueprint('admin', __name__)
 
@@ -476,3 +476,42 @@ def excluir_liturgia(id):
     db.session.commit()
     flash('Liturgia excluída com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_liturgias'))
+
+
+# --- GERENCIAMENTO DO POP-UP ---
+@bp.route('/popup', methods=['GET', 'POST'])
+@login_required
+def gerenciar_popup():
+    popup = Popup.query.first()
+    if not popup:
+        popup = Popup(titulo="Seu Título Aqui", conteudo="Conteúdo do seu aviso.")
+        db.session.add(popup)
+        db.session.commit()
+    if request.method == 'POST':
+        popup.ativo = 'ativo' in request.form
+        popup.titulo = request.form.get('titulo')
+        popup.conteudo = request.form.get('conteudo')
+        popup.link_botao = request.form.get('link_botao')
+        popup.texto_botao = request.form.get('texto_botao')
+        imagem = request.files.get('imagem')
+        if imagem and imagem.filename != '':
+            if popup.imagem_arquivo:
+                try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], popup.imagem_arquivo))
+                except FileNotFoundError: pass
+            popup.imagem_arquivo = save_picture(imagem, output_size=(800, 400))
+        db.session.commit()
+        flash('Pop-up atualizado com sucesso!', 'success')
+        return redirect(url_for('admin.gerenciar_popup'))
+    return render_template('admin/gerenciar_popup.html', popup=popup)
+
+@bp.route('/popup/remover-imagem', methods=['POST'])
+@login_required
+def remover_imagem_popup():
+    popup = Popup.query.first_or_404()
+    if popup.imagem_arquivo:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], popup.imagem_arquivo))
+        except FileNotFoundError: pass
+        popup.imagem_arquivo = None
+        db.session.commit()
+        flash('Imagem do pop-up removida.', 'info')
+    return redirect(url_for('admin.gerenciar_popup'))

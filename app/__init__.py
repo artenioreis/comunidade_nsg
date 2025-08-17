@@ -8,6 +8,8 @@ from config import Config
 from datetime import datetime
 import locale
 
+# A linha "from app.models import Popup" foi REMOVIDA daqui.
+
 # Instanciando as extensões
 db = SQLAlchemy()
 migrate = Migrate()
@@ -35,7 +37,6 @@ def create_app(config_class=Config):
         os.makedirs(app.instance_path)
     except OSError:
         pass
-
     try:
         os.makedirs(app.config['UPLOAD_FOLDER'])
     except OSError:
@@ -50,25 +51,30 @@ def create_app(config_class=Config):
     
     @app.context_processor
     def inject_now():
-        """Injeta a data/hora atual em todos os templates."""
         return {'now': datetime.utcnow()}
 
     @app.context_processor
     def inject_social_links():
-        """Injeta os links das redes sociais em todos os templates."""
         return dict(
             SOCIAL_FACEBOOK=app.config.get('SOCIAL_FACEBOOK'),
             SOCIAL_INSTAGRAM=app.config.get('SOCIAL_INSTAGRAM'),
             SOCIAL_YOUTUBE=app.config.get('SOCIAL_YOUTUBE')
         )
 
+    @app.context_processor
+    def inject_popup():
+        # --- CORREÇÃO APLICADA AQUI ---
+        # A importação foi movida para dentro da função.
+        from app.models import Popup
+        
+        active_popup = Popup.query.filter_by(ativo=True).first()
+        return dict(active_popup=active_popup)
+
     # --- Blueprints (Rotas) ---
     
-    # Importa e registra o blueprint do frontend
     from app.routes.frontend import bp as frontend_bp
     app.register_blueprint(frontend_bp)
 
-    # Importa e registra o blueprint do painel administrativo
     from app.routes.admin import bp as admin_bp
     app.register_blueprint(admin_bp, url_prefix='/admin')
 

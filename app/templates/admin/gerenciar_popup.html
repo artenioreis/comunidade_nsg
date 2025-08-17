@@ -1,0 +1,61 @@
+{% extends "admin_layout.html" %}
+{% block title %}Gerenciar Pop-up{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Gerenciar Pop-up de Avisos</h1>
+<p>Configure o aviso que aparecerá para os visitantes ao entrarem no site. Haverá apenas um pop-up ativo por vez.</p>
+
+<div class="card">
+    <div class="card-body">
+        {# --- UM ÚNICO FORMULÁRIO PARA A PÁGINA INTEIRA --- #}
+        <form method="POST" action="{{ url_for('admin.gerenciar_popup') }}" enctype="multipart/form-data">
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="ativo" name="ativo" {{ 'checked' if popup.ativo }}>
+                <label class="form-check-label" for="ativo"><strong>Ativar Pop-up no site</strong></label>
+            </div>
+            <hr>
+            <div class="mb-3">
+                <label for="titulo" class="form-label">Título</label>
+                <input type="text" class="form-control" id="titulo" name="titulo" value="{{ popup.titulo }}" required>
+            </div>
+            <div class="mb-3">
+                <label for="conteudo" class="form-label">Conteúdo</label>
+                <textarea class="form-control" id="conteudo" name="conteudo" rows="5" required>{{ popup.conteudo }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="imagem" class="form-label">Imagem (Opcional - Recomendado: 800x400 pixels)</label>
+                <input class="form-control" type="file" id="imagem" name="imagem" accept="image/png, image/jpeg">
+            </div>
+
+            {% if popup.imagem_arquivo %}
+            <div class="mb-3">
+                <p>Imagem atual:</p>
+                <img src="{{ url_for('static', filename='uploads/' + popup.imagem_arquivo) }}" class="img-thumbnail" width="300">
+                
+                {# --- CORREÇÃO APLICADA AQUI --- #}
+                {# Este botão agora está dentro do formulário principal, mas aponta para outra rota #}
+                <button type="submit" class="btn btn-sm btn-outline-danger ms-2"
+                        formaction="{{ url_for('admin.remover_imagem_popup') }}"
+                        onclick="return confirm('Tem certeza que deseja remover a imagem?');">
+                    Remover Imagem
+                </button>
+            </div>
+            {% endif %}
+
+            <hr>
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label for="link_botao" class="form-label">Link do Botão (Opcional)</label>
+                    <input type="url" class="form-control" id="link_botao" name="link_botao" value="{{ popup.link_botao or '' }}" placeholder="https://... ou /noticias/1">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="texto_botao" class="form-label">Texto do Botão (Opcional)</label>
+                    <input type="text" class="form-control" id="texto_botao" name="texto_botao" value="{{ popup.texto_botao or '' }}" placeholder="Ex: Saiba Mais">
+                </div>
+            </div>
+
+            {# Este é o botão principal do formulário #}
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
