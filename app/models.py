@@ -2,7 +2,9 @@
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import UserMixin
-from app import db, login_manager
+# --- CORREÇÃO APLICADA AQUI ---
+# Importamos a instância 'db' e 'login_manager' do módulo 'app' (o __init__.py)
+from app import db, login_manager 
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -49,31 +51,46 @@ class Evento(db.Model):
     titulo = db.Column(db.String(120), nullable=False)
     descricao = db.Column(db.Text)
     data_evento = db.Column(db.DateTime, nullable=False)
-    
-    # /comunidade_nsg/app/models.py
 
-# ... (depois da classe Evento) ...
-
-# Modelo para as imagens do carrossel da página inicial
 class CarouselSlide(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    imagem_arquivo = db.Column(db.String(120), nullable=False) # Nome do arquivo da imagem
-    titulo = db.Column(db.String(120), nullable=True)         # Título opcional sobre a imagem
-    legenda = db.Column(db.String(200), nullable=True)        # Legenda/descrição opcional
+    imagem_arquivo = db.Column(db.String(120), nullable=False)
+    titulo = db.Column(db.String(120), nullable=True)
+    legenda = db.Column(db.String(200), nullable=True)
 
-    def __repr__(self):
-        return f'<CarouselSlide {self.imagem_arquivo}>'
-    
-    # /comunidade_nsg/app/models.py
-
-# ... (depois da classe CarouselSlide) ...
-
-# Modelo para os logos dos parceiros
 class Partner(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(120), nullable=False)
-    logo_arquivo = db.Column(db.String(120), nullable=False) # Nome do arquivo do logo
-    link_site = db.Column(db.String(200), nullable=True)     # Link opcional para o site do parceiro
+    logo_arquivo = db.Column(db.String(120), nullable=False)
+    link_site = db.Column(db.String(200), nullable=True)
+
+# /comunidade_nsg/app/models.py
+
+class LiturgiaDiaria(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    data_liturgia = db.Column(db.Date, unique=True, nullable=False)
+    cor_liturgica = db.Column(db.String(50))
+    titulo_celebracao = db.Column(db.String(200))
+
+    primeira_leitura_ref = db.Column(db.String(100))
+    primeira_leitura_texto = db.Column(db.Text)
+    audio_leitura1 = db.Column(db.String(120), nullable=True) # <-- NOVO
+
+    salmo_ref = db.Column(db.String(100))
+    salmo_texto = db.Column(db.Text)
+    audio_salmo = db.Column(db.String(120), nullable=True) # <-- NOVO
+
+    segunda_leitura_ref = db.Column(db.String(100), nullable=True)
+    segunda_leitura_texto = db.Column(db.Text, nullable=True)
+    audio_leitura2 = db.Column(db.String(120), nullable=True) # <-- NOVO
+
+    evangelho_ref = db.Column(db.String(100))
+    evangelho_texto = db.Column(db.Text)
+    audio_evangelho = db.Column(db.String(120), nullable=True) # <-- NOVO
+
+    # Campos antigos removidos para simplificar, já que agora temos áudio por leitura
+    # audio_url = db.Column(db.String(255), nullable=True)
+    # reflexao_url = db.Column(db.String(255), nullable=True)
 
     def __repr__(self):
-        return f'<Partner {self.nome}>'
+        return f'<LiturgiaDiaria {self.data_liturgia.strftime("%Y-%m-%d")}>'

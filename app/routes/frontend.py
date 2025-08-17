@@ -1,13 +1,12 @@
 # /comunidade_nsg/app/routes/frontend.py
-from flask import render_template, Blueprint
-from app.models import Noticia, Album, Video, Evento, CarouselSlide, Partner
-from datetime import datetime
+from flask import render_template, Blueprint, redirect, url_for
+from app.models import Noticia, Album, Video, Evento, CarouselSlide, Partner, LiturgiaDiaria
+from datetime import datetime, date, timedelta
 
 bp = Blueprint('frontend', __name__)
 
 @bp.route('/')
 def index():
-    # Busca todos os dados necessários para a página inicial
     ultimas_noticias = Noticia.query.order_by(Noticia.data_publicacao.desc()).limit(3).all()
     proximos_eventos = Evento.query.filter(Evento.data_evento >= datetime.utcnow()).order_by(Evento.data_evento.asc()).limit(3).all()
     albuns_recentes = Album.query.order_by(Album.id.desc()).limit(3).all()
@@ -56,3 +55,27 @@ def calendario():
 @bp.route('/sobre')
 def sobre():
     return render_template('frontend/sobre.html')
+
+# --- ROTAS DA LITURGIA DIÁRIA ---
+@bp.route('/liturgia')
+def liturgia():
+    hoje_str = date.today().strftime('%Y-%m-%d')
+    return redirect(url_for('frontend.liturgia_por_data', data_str=hoje_str))
+
+@bp.route('/liturgia/<data_str>')
+def liturgia_por_data(data_str):
+    try:
+        data_selecionada = datetime.strptime(data_str, '%Y-%m-%d').date()
+    except ValueError:
+        return "Data inválida", 404
+
+    liturgia = LiturgiaDiaria.query.filter_by(data_liturgia=data_selecionada).first()
+
+    dia_anterior = (data_selecionada - timedelta(days=1)).strftime('%Y-%m-%d')
+    proximo_dia = (data_selecionada + timedelta(days=1)).strftime('%Y-%m-%d')
+    
+    return render_template('frontend/liturgia_diaria.html', 
+                           liturgia=liturgia, 
+                           data_selecionada=data_selecionada,
+                           dia_anterior=dia_anterior,
+                           proximo_dia=proximo_dia)

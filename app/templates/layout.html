@@ -75,6 +75,18 @@
         .slide img:hover {
             transform: scale(1.1); /* Mantemos o efeito de zoom */
         }
+        /* --- CORES LITÚRGICAS DINÂMICAS --- */
+        .liturgia-branco { background-color: #FFFFFF; color: #212529 !important; border-bottom: 1px solid #dee2e6; }
+        .liturgia-vermelho { background-color: #dc3545; color: white !important; }
+        .liturgia-verde { background-color: #198754; color: white !important; }
+        .liturgia-roxo { background-color: #6f42c1; color: white !important; }
+        .liturgia-preto { background-color: #212529; color: white !important; }
+        .liturgia-rosa { background-color: #d63384; color: white !important; }
+
+/* Garante que links dentro do header colorido fiquem da cor correta */
+.card-header[class*="liturgia-"] span, .card-header[class*="liturgia-"] strong {
+    color: inherit !important;
+}
     </style>
 </head>
 <body>
@@ -94,6 +106,7 @@
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.noticias') }}">Notícias</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.galeria') }}">Galeria</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.videos') }}">Vídeos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.liturgia') }}">Liturgia Diária</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.calendario') }}">Calendário</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('frontend.sobre') }}">Sobre Nós</a></li>
                     

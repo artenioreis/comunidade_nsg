@@ -7,13 +7,13 @@ from PIL import Image
 from datetime import datetime
 
 from app import db
-from app.models import User, Noticia, Album, Foto, Video, Evento
+from app.models import User, Noticia, Album, Foto, Video, Evento, CarouselSlide, Partner, LiturgiaDiaria
 
 bp = Blueprint('admin', __name__)
 
+
 # --- FUNÇÕES AUXILIARES ---
 def save_picture(form_picture, output_size=(800, 800)):
-    """Redimensiona e salva uma imagem enviada, retornando seu nome de arquivo."""
     random_hex = os.urandom(8).hex()
     _, f_ext = os.path.splitext(form_picture.filename)
     picture_fn = random_hex + f_ext
@@ -26,6 +26,19 @@ def save_picture(form_picture, output_size=(800, 800)):
         print(f"Erro ao salvar a imagem: {e}")
         return None
     return picture_fn
+
+def save_audio(form_audio):
+    random_hex = os.urandom(8).hex()
+    _, f_ext = os.path.splitext(form_audio.filename)
+    audio_fn = random_hex + f_ext
+    audio_path = os.path.join(current_app.config['UPLOAD_FOLDER'], audio_fn)
+    try:
+        form_audio.save(audio_path)
+    except Exception as e:
+        print(f"Erro ao salvar o áudio: {e}")
+        return None
+    return audio_fn
+
 
 # --- ROTAS DE AUTENTICAÇÃO E DASHBOARD ---
 @bp.route('/')
@@ -57,7 +70,8 @@ def logout():
 def dashboard():
     return render_template('admin/dashboard.html')
 
-# --- GERENCIAMENTO DE NOTÍCIAS (CRUD) ---
+
+# --- GERENCIAMENTO DE NOTÍCIAS ---
 @bp.route('/noticias')
 @login_required
 def gerenciar_noticias():
@@ -109,7 +123,8 @@ def excluir_noticia(id):
     flash('Notícia excluída com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_noticias'))
 
-# --- GERENCIAMENTO DE EVENTOS (CRUD) ---
+
+# --- GERENCIAMENTO DE EVENTOS ---
 @bp.route('/eventos')
 @login_required
 def gerenciar_eventos():
@@ -156,7 +171,8 @@ def excluir_evento(id):
     flash('Evento excluído com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_eventos'))
 
-# --- GERENCIAMENTO DE ÁLBUNS (CRUD) ---
+
+# --- GERENCIAMENTO DE ÁLBUNS E FOTOS ---
 @bp.route('/albuns')
 @login_required
 def gerenciar_albuns():
@@ -203,23 +219,19 @@ def excluir_album(id):
     flash('Álbum e todas as suas fotos foram excluídos com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_albuns'))
 
-# --- GERENCIAMENTO DE FOTOS DENTRO DE UM ÁLBUM (VERSÃO CORRIGIDA) ---
 @bp.route('/album/<int:album_id>/fotos', methods=['GET', 'POST'])
 @login_required
 def gerenciar_fotos(album_id):
     album = Album.query.get_or_404(album_id)
-    
     if request.method == 'POST':
         fotos_enviadas = request.files.getlist('fotos')
         if not fotos_enviadas or fotos_enviadas[0].filename == '':
             flash('Nenhum arquivo de foto foi selecionado.', 'warning')
             return redirect(request.url)
-        
         fotos_salvas = 0
         for foto_file in fotos_enviadas:
             if foto_file and foto_file.filename != '':
                 filename = save_picture(foto_file, output_size=(1024, 768))
-                
                 if filename:
                     nova_foto = Foto(arquivo=filename, album_id=album.id)
                     db.session.add(nova_foto)
@@ -227,13 +239,10 @@ def gerenciar_fotos(album_id):
                 else:
                     flash(f'O arquivo "{foto_file.filename}" não pôde ser processado. Pode não ser uma imagem válida.', 'warning')
                     print(f"Falha ao processar o arquivo: {foto_file.filename}")
-
         if fotos_salvas > 0:
             db.session.commit()
             flash(f'{fotos_salvas} foto(s) adicionada(s) com sucesso!', 'success')
-        
         return redirect(url_for('admin.gerenciar_fotos', album_id=album.id))
-    
     return render_template('admin/gerenciar_fotos.html', album=album)
 
 @bp.route('/foto/excluir/<int:id>', methods=['POST'])
@@ -247,11 +256,9 @@ def excluir_foto(id):
     db.session.commit()
     flash('Foto excluída com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_fotos', album_id=album_id))
-# /comunidade_nsg/app/routes/admin.py
 
-# ... (todo o código anterior, incluindo o CRUD de Fotos) ...
 
-# --- 8. GERENCIAMENTO DE VÍDEOS (CRUD) ---
+# --- GERENCIAMENTO DE VÍDEOS ---
 @bp.route('/videos')
 @login_required
 def gerenciar_videos():
@@ -265,11 +272,9 @@ def novo_video():
         titulo = request.form.get('titulo')
         url_video = request.form.get('url_video')
         descricao = request.form.get('descricao')
-
         if not titulo or not url_video:
             flash('Título e URL do Vídeo são obrigatórios.', 'warning')
             return render_template('admin/form_video.html', title="Novo Vídeo")
-
         novo = Video(titulo=titulo, url_video=url_video, descricao=descricao)
         db.session.add(novo)
         db.session.commit()
@@ -299,12 +304,8 @@ def excluir_video(id):
     flash('Vídeo excluído com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_videos'))
 
-# /comunidade_nsg/app/routes/admin.py
 
-# ... (depois do CRUD de Vídeos) ...
-from app.models import CarouselSlide # Adicione este import no topo do arquivo junto com os outros models
-
-# --- 9. GERENCIAMENTO DO CARROSSEL ---
+# --- GERENCIAMENTO DO CARROSSEL ---
 @bp.route('/carousel', methods=['GET', 'POST'])
 @login_required
 def gerenciar_carousel():
@@ -313,8 +314,7 @@ def gerenciar_carousel():
         if not imagem or imagem.filename == '':
             flash('Nenhum arquivo de imagem foi selecionado.', 'warning')
             return redirect(url_for('admin.gerenciar_carousel'))
-        
-        filename = save_picture(imagem, output_size=(1920, 800)) # Imagem maior para o banner
+        filename = save_picture(imagem, output_size=(1920, 800))
         if filename:
             titulo = request.form.get('titulo')
             legenda = request.form.get('legenda')
@@ -325,7 +325,6 @@ def gerenciar_carousel():
         else:
             flash('Falha ao processar a imagem.', 'danger')
         return redirect(url_for('admin.gerenciar_carousel'))
-
     slides = CarouselSlide.query.order_by(CarouselSlide.id.desc()).all()
     return render_template('admin/gerenciar_carousel.html', slides=slides)
 
@@ -333,7 +332,6 @@ def gerenciar_carousel():
 @login_required
 def excluir_slide(id):
     slide = CarouselSlide.query.get_or_404(id)
-    # Deleta o arquivo do disco
     try:
         os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], slide.imagem_arquivo))
     except FileNotFoundError:
@@ -343,12 +341,8 @@ def excluir_slide(id):
     flash('Imagem removida do carrossel com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_carousel'))
 
-# /comunidade_nsg/app/routes/admin.py
 
-# ... (depois do CRUD do Carrossel) ...
-from app.models import Partner # Adicione este import no topo do arquivo junto com os outros models
-
-# --- 10. GERENCIAMENTO DE PARCEIROS/APOIADORES ---
+# --- GERENCIAMENTO DE PARCEIROS/APOIADORES ---
 @bp.route('/parceiros', methods=['GET', 'POST'])
 @login_required
 def gerenciar_parceiros():
@@ -356,12 +350,10 @@ def gerenciar_parceiros():
         logo = request.files.get('logo')
         nome = request.form.get('nome')
         link_site = request.form.get('link_site')
-
         if not logo or logo.filename == '' or not nome:
             flash('O nome e o logo do parceiro são obrigatórios.', 'warning')
             return redirect(url_for('admin.gerenciar_parceiros'))
-
-        filename = save_picture(logo, output_size=(400, 400)) # Tamanho bom para logos
+        filename = save_picture(logo, output_size=(400, 400))
         if filename:
             novo_parceiro = Partner(nome=nome, logo_arquivo=filename, link_site=link_site)
             db.session.add(novo_parceiro)
@@ -370,7 +362,6 @@ def gerenciar_parceiros():
         else:
             flash('Falha ao processar a imagem do logo.', 'danger')
         return redirect(url_for('admin.gerenciar_parceiros'))
-
     parceiros = Partner.query.order_by(Partner.nome.asc()).all()
     return render_template('admin/gerenciar_parceiros.html', parceiros=parceiros)
 
@@ -386,3 +377,102 @@ def excluir_parceiro(id):
     db.session.commit()
     flash('Parceiro removido com sucesso!', 'success')
     return redirect(url_for('admin.gerenciar_parceiros'))
+
+
+# --- GERENCIAMENTO DA LITURGIA DIÁRIA ---
+@bp.route('/liturgias')
+@login_required
+def gerenciar_liturgias():
+    liturgias = LiturgiaDiaria.query.order_by(LiturgiaDiaria.data_liturgia.desc()).all()
+    return render_template('admin/gerenciar_liturgias.html', liturgias=liturgias)
+
+@bp.route('/liturgia/nova', methods=['GET', 'POST'])
+@login_required
+def nova_liturgia():
+    if request.method == 'POST':
+        data_str = request.form.get('data_liturgia')
+        data_obj = datetime.strptime(data_str, '%Y-%m-%d').date() if data_str else None
+        existente = LiturgiaDiaria.query.filter_by(data_liturgia=data_obj).first()
+        if existente:
+            flash(f'Já existe uma liturgia para a data {data_obj.strftime("%d/%m/%Y")}.', 'danger')
+            return redirect(url_for('admin.gerenciar_liturgias'))
+
+        nova = LiturgiaDiaria(
+            data_liturgia=data_obj,
+            cor_liturgica=request.form.get('cor_liturgica'),
+            titulo_celebracao=request.form.get('titulo_celebracao'),
+            primeira_leitura_ref=request.form.get('primeira_leitura_ref'),
+            primeira_leitura_texto=request.form.get('primeira_leitura_texto'),
+            salmo_ref=request.form.get('salmo_ref'),
+            salmo_texto=request.form.get('salmo_texto'),
+            segunda_leitura_ref=request.form.get('segunda_leitura_ref'),
+            segunda_leitura_texto=request.form.get('segunda_leitura_texto'),
+            evangelho_ref=request.form.get('evangelho_ref'),
+            evangelho_texto=request.form.get('evangelho_texto')
+        )
+        if 'audio_leitura1' in request.files and request.files['audio_leitura1'].filename != '':
+            nova.audio_leitura1 = save_audio(request.files['audio_leitura1'])
+        if 'audio_salmo' in request.files and request.files['audio_salmo'].filename != '':
+            nova.audio_salmo = save_audio(request.files['audio_salmo'])
+        if 'audio_leitura2' in request.files and request.files['audio_leitura2'].filename != '':
+            nova.audio_leitura2 = save_audio(request.files['audio_leitura2'])
+        if 'audio_evangelho' in request.files and request.files['audio_evangelho'].filename != '':
+            nova.audio_evangelho = save_audio(request.files['audio_evangelho'])
+
+        db.session.add(nova)
+        db.session.commit()
+        flash('Liturgia cadastrada com sucesso!', 'success')
+        return redirect(url_for('admin.gerenciar_liturgias'))
+    return render_template('admin/form_liturgia.html', title="Nova Liturgia")
+
+@bp.route('/liturgia/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+def editar_liturgia(id):
+    liturgia = LiturgiaDiaria.query.get_or_404(id)
+    if request.method == 'POST':
+        liturgia.cor_liturgica = request.form.get('cor_liturgica')
+        liturgia.titulo_celebracao = request.form.get('titulo_celebracao')
+        liturgia.primeira_leitura_ref = request.form.get('primeira_leitura_ref')
+        liturgia.primeira_leitura_texto = request.form.get('primeira_leitura_texto')
+        liturgia.salmo_ref = request.form.get('salmo_ref')
+        liturgia.salmo_texto = request.form.get('salmo_texto')
+        liturgia.segunda_leitura_ref = request.form.get('segunda_leitura_ref')
+        liturgia.segunda_leitura_texto = request.form.get('segunda_leitura_texto')
+        liturgia.evangelho_ref = request.form.get('evangelho_ref')
+        liturgia.evangelho_texto = request.form.get('evangelho_texto')
+
+        if 'audio_leitura1' in request.files and request.files['audio_leitura1'].filename != '':
+            liturgia.audio_leitura1 = save_audio(request.files['audio_leitura1'])
+        if 'audio_salmo' in request.files and request.files['audio_salmo'].filename != '':
+            liturgia.audio_salmo = save_audio(request.files['audio_salmo'])
+        if 'audio_leitura2' in request.files and request.files['audio_leitura2'].filename != '':
+            liturgia.audio_leitura2 = save_audio(request.files['audio_leitura2'])
+        if 'audio_evangelho' in request.files and request.files['audio_evangelho'].filename != '':
+            liturgia.audio_evangelho = save_audio(request.files['audio_evangelho'])
+
+        db.session.commit()
+        flash('Liturgia atualizada com sucesso!', 'success')
+        return redirect(url_for('admin.gerenciar_liturgias'))
+    return render_template('admin/form_liturgia.html', title="Editar Liturgia", liturgia=liturgia)
+
+@bp.route('/liturgia/excluir/<int:id>', methods=['POST'])
+@login_required
+def excluir_liturgia(id):
+    liturgia = LiturgiaDiaria.query.get_or_404(id)
+    if liturgia.audio_leitura1:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], liturgia.audio_leitura1))
+        except FileNotFoundError: pass
+    if liturgia.audio_salmo:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], liturgia.audio_salmo))
+        except FileNotFoundError: pass
+    if liturgia.audio_leitura2:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], liturgia.audio_leitura2))
+        except FileNotFoundError: pass
+    if liturgia.audio_evangelho:
+        try: os.remove(os.path.join(current_app.config['UPLOAD_FOLDER'], liturgia.audio_evangelho))
+        except FileNotFoundError: pass
+        
+    db.session.delete(liturgia)
+    db.session.commit()
+    flash('Liturgia excluída com sucesso!', 'success')
+    return redirect(url_for('admin.gerenciar_liturgias'))

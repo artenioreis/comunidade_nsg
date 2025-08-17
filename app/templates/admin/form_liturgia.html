@@ -1,0 +1,76 @@
+{% extends "admin_layout.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">{{ title }}</h1>
+<form method="POST" action="" enctype="multipart/form-data">
+
+    <!-- CABEÇALHO DA LITURGIA -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label for="data_liturgia" class="form-label">Data</label>
+            <input type="date" class="form-control" id="data_liturgia" name="data_liturgia" value="{{ liturgia.data_liturgia.strftime('%Y-%m-%d') if liturgia else '' }}" {{ 'readonly' if liturgia }} required>
+            {% if liturgia %}<small class="form-text text-muted">A data não pode ser alterada.</small>{% endif %}
+        </div>
+        <div class="col-md-4">
+            <label for="cor_liturgica" class="form-label">Cor Litúrgica</label>
+            <input type="text" class="form-control" id="cor_liturgica" name="cor_liturgica" value="{{ liturgia.cor_liturgica if liturgia else '' }}">
+        </div>
+        <div class="col-md-4">
+            <label for="titulo_celebracao" class="form-label">Título da Celebração</label>
+            <input type="text" class="form-control" id="titulo_celebracao" name="titulo_celebracao" value="{{ liturgia.titulo_celebracao if liturgia else '' }}">
+        </div>
+    </div>
+    <hr>
+
+    <!-- BLOCOS DE LEITURA (ESTRUTURA EM COLUNAS) -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="p-3 border rounded bg-light h-100">
+                <h5>1ª Leitura</h5>
+                <input type="text" class="form-control mb-2" name="primeira_leitura_ref" value="{{ liturgia.primeira_leitura_ref if liturgia else '' }}" placeholder="Referência (Ex: Gn 1,1-2,2)">
+                <textarea class="form-control mb-2" name="primeira_leitura_texto" rows="8" placeholder="Texto da 1ª Leitura">{{ liturgia.primeira_leitura_texto if liturgia else '' }}</textarea>
+                <label class="form-label">Áudio da 1ª Leitura (.mp3)</label>
+                <input type="file" class="form-control" name="audio_leitura1" accept=".mp3">
+                {% if liturgia and liturgia.audio_leitura1 %}<small class="text-muted d-block mt-1">Arquivo atual: {{ liturgia.audio_leitura1 }}</small>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="p-3 border rounded bg-light h-100">
+                <h5>Salmo Responsorial</h5>
+                <input type="text" class="form-control mb-2" name="salmo_ref" value="{{ liturgia.salmo_ref if liturgia else '' }}" placeholder="Referência (Ex: Sl 103)">
+                <textarea class="form-control mb-2" name="salmo_texto" rows="8" placeholder="Texto do Salmo">{{ liturgia.salmo_texto if liturgia else '' }}</textarea>
+                <label class="form-label">Áudio do Salmo (.mp3)</label>
+                <input type="file" class="form-control" name="audio_salmo" accept=".mp3">
+                {% if liturgia and liturgia.audio_salmo %}<small class="text-muted d-block mt-1">Arquivo atual: {{ liturgia.audio_salmo }}</small>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="p-3 border rounded bg-light h-100">
+                <h5>2ª Leitura (Opcional)</h5>
+                <input type="text" class="form-control mb-2" name="segunda_leitura_ref" value="{{ liturgia.segunda_leitura_ref if liturgia else '' }}" placeholder="Referência (Ex: 1Cor 15,20-27a)">
+                <textarea class="form-control mb-2" name="segunda_leitura_texto" rows="8" placeholder="Texto da 2ª Leitura">{{ liturgia.segunda_leitura_texto if liturgia else '' }}</textarea>
+                <label class="form-label">Áudio da 2ª Leitura (.mp3)</label>
+                <input type="file" class="form-control" name="audio_leitura2" accept=".mp3">
+                {% if liturgia and liturgia.audio_leitura2 %}<small class="text-muted d-block mt-1">Arquivo atual: {{ liturgia.audio_leitura2 }}</small>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="p-3 border rounded bg-light h-100">
+                <h5>Evangelho</h5>
+                <input type="text" class="form-control mb-2" name="evangelho_ref" value="{{ liturgia.evangelho_ref if liturgia else '' }}" placeholder="Referência (Ex: Lc 1,39-56)">
+                <textarea class="form-control mb-2" name="evangelho_texto" rows="8" placeholder="Texto do Evangelho">{{ liturgia.evangelho_texto if liturgia else '' }}</textarea>
+                <label class="form-label">Áudio do Evangelho (.mp3)</label>
+                <input type="file" class="form-control" name="audio_evangelho" accept=".mp3">
+                {% if liturgia and liturgia.audio_evangelho %}<small class="text-muted d-block mt-1">Arquivo atual: {{ liturgia.audio_evangelho }}</small>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Salvar</button>
+    <a href="{{ url_for('admin.gerenciar_liturgias') }}" class="btn btn-secondary mt-3">Cancelar</a>
+</form>
+{% endblock %}

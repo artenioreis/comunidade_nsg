@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block title %}Liturgia Diária{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-4">
+                <h1 class="h2">Liturgia Diária</h1>
+                <p class="lead text-muted">{{ data_selecionada.strftime('%A, %d de %B de %Y') | capitalize }}</p>
+            </div>
+
+            <!-- Navegação de Datas -->
+            <div class="d-flex justify-content-between align-items-center mb-4 p-2 bg-light rounded">
+                <a href="{{ url_for('frontend.liturgia_por_data', data_str=dia_anterior) }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-chevron-left"></i> Anterior</a>
+                <a href="{{ url_for('frontend.liturgia') }}" class="btn btn-secondary btn-sm">Hoje</a>
+                <a href="{{ url_for('frontend.liturgia_por_data', data_str=proximo_dia) }}" class="btn btn-outline-secondary btn-sm">Próximo <i class="fas fa-chevron-right"></i></a>
+            </div>
+
+            {% if liturgia %}
+            <div class="card shadow-sm">
+                {# --- LÓGICA DA COR DINÂMICA APLICADA AQUI --- #}
+                {# 1. Removemos a classe 'card-header' padrão #}
+                {# 2. Adicionamos a classe base 'card-header' e a classe dinâmica baseada na cor #}
+                {#    A cor é convertida para minúsculo para corresponder ao CSS (ex: 'Branco' -> 'branco') #}
+                <div class="card-header liturgia-{{ liturgia.cor_liturgica | lower | replace('á', 'a') if liturgia.cor_liturgica else '' }}">
+                    <div class="d-flex justify-content-between">
+                        <span><strong>{{ liturgia.titulo_celebracao }}</strong></span>
+                        {% if liturgia.cor_liturgica %}
+                            {# --- TEXTO ALTERADO AQUI --- #}
+                            <span>Cor Litúrgica: <strong>{{ liturgia.cor_liturgica }}</strong></span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <ul class="nav nav-tabs nav-fill" id="liturgiaTab" role="tablist">
+                    <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#primeira-leitura">1ª Leitura</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#salmo">Salmo</button></li>
+                    {% if liturgia.segunda_leitura_texto %}<li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#segunda-leitura">2ª Leitura</button></li>{% endif %}
+                    <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#evangelho">Evangelho</button></li>
+                </ul>
+
+                <div class="card-body">
+                    <div class="tab-content" id="liturgiaTabContent" style="white-space: pre-wrap;">
+                        <div class="tab-pane fade show active" id="primeira-leitura">
+                            <h5>{{ liturgia.primeira_leitura_ref }}</h5>
+                            {% if liturgia.audio_leitura1 %}<audio controls class="w-100 mb-3" src="{{ url_for('static', filename='uploads/' + liturgia.audio_leitura1) }}"></audio>{% endif %}
+                            <p class="mb-0">{{ liturgia.primeira_leitura_texto or 'Leitura não cadastrada.' }}</p>
+                        </div>
+                        <div class="tab-pane fade" id="salmo">
+                            <h5>{{ liturgia.salmo_ref }}</h5>
+                            {% if liturgia.audio_salmo %}<audio controls class="w-100 mb-3" src="{{ url_for('static', filename='uploads/' + liturgia.audio_salmo) }}"></audio>{% endif %}
+                            <p class="mb-0">{{ liturgia.salmo_texto or 'Salmo não cadastrado.' }}</p>
+                        </div>
+                        {% if liturgia.segunda_leitura_texto %}
+                        <div class="tab-pane fade" id="segunda-leitura">
+                            <h5>{{ liturgia.segunda_leitura_ref }}</h5>
+                            {% if liturgia.audio_leitura2 %}<audio controls class="w-100 mb-3" src="{{ url_for('static', filename='uploads/' + liturgia.audio_leitura2) }}"></audio>{% endif %}
+                            <p class="mb-0">{{ liturgia.segunda_leitura_texto }}</p>
+                        </div>
+                        {% endif %}
+                        <div class="tab-pane fade" id="evangelho">
+                            <h5>{{ liturgia.evangelho_ref }}</h5>
+                            {% if liturgia.audio_evangelho %}<audio controls class="w-100 mb-3" src="{{ url_for('static', filename='uploads/' + liturgia.audio_evangelho) }}"></audio>{% endif %}
+                            <p class="mb-0">{{ liturgia.evangelho_texto or 'Evangelho não cadastrado.' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-warning text-center">Ainda não há liturgia cadastrada para esta data.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
