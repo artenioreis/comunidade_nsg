@@ -4,15 +4,13 @@
 
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">Artenio Reis</h1>
+    <h1 class="h2">Painel de Gerenciamento</h1>
 </div>
 
 <p>Bem-vindo ao painel de gerenciamento do site da Paróquia Nossa Senhora das Graças. Use os links abaixo para gerenciar o conteúdo.</p>
 
 <div class="row my-4">
     
-    <!-- PRIMEIRA LINHA: CONTEÚDO PRINCIPAL DO SITE -->
-
     <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
@@ -45,8 +43,6 @@
             </div>
         </div>
     </div>
-
-    <!-- SEGUNDA LINHA: CALENDÁRIO E ELEMENTOS DINÂMICOS -->
 
     <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
@@ -81,8 +77,6 @@
         </div>
     </div>
 
-    <!-- TERCEIRA LINHA: LITURGIA E POP-UP -->
-    
     <div class="col-md-4 mb-4">
         <div class="card text-center h-100">
             <div class="card-body">
@@ -101,6 +95,17 @@
                 <h5 class="card-title">Pop-up de Avisos</h5>
                 <p class="card-text">Configure um aviso importante para ser exibido aos visitantes.</p>
                 <a href="{{ url_for('admin.gerenciar_popup') }}" class="btn btn-info">Gerenciar Pop-up</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-users-cog fa-3x text-dark mb-3"></i>
+                <h5 class="card-title">Gerenciar Usuários</h5>
+                <p class="card-text">Adicione, edite ou remova usuários administradores do site.</p>
+                <a href="{{ url_for('admin.gerenciar_usuarios') }}" class="btn btn-dark">Gerenciar Usuários</a>
             </div>
         </div>
     </div>

@@ -515,3 +515,75 @@ def remover_imagem_popup():
         db.session.commit()
         flash('Imagem do pop-up removida.', 'info')
     return redirect(url_for('admin.gerenciar_popup'))
+# --- GERENCIAMENTO DE USUÁRIOS ---
+@bp.route('/usuarios')
+@login_required
+def gerenciar_usuarios():
+    users = User.query.all()
+    return render_template('admin/gerenciar_usuarios.html', users=users)
+
+@bp.route('/usuario/novo', methods=['GET', 'POST'])
+@login_required
+def novo_usuario():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        
+        if User.query.filter_by(username=username).first():
+            flash('Este nome de usuário já existe.', 'danger')
+            return redirect(url_for('admin.novo_usuario'))
+            
+        new_user = User(username=username)
+        new_user.set_password(password)
+        db.session.add(new_user)
+        db.session.commit()
+        flash('Usuário criado com sucesso!', 'success')
+        return redirect(url_for('admin.gerenciar_usuarios'))
+        
+    return render_template('admin/form_usuario.html', title="Novo Usuário")
+
+@bp.route('/usuario/editar/<int:id>', methods=['GET', 'POST'])
+@login_required
+def editar_usuario(id):
+    user = User.query.get_or_404(id)
+    if request.method == 'POST':
+        new_password = request.form.get('password')
+        if new_password:
+            user.set_password(new_password)
+            flash('Senha do usuário atualizada com sucesso!', 'success')
+        
+        db.session.commit()
+        return redirect(url_for('admin.gerenciar_usuarios'))
+        
+    return render_template('admin/form_usuario.html', title="Editar Usuário", user=user)
+
+@bp.route('/usuario/excluir/<int:id>', methods=['POST'])
+@login_required
+def excluir_usuario(id):
+    user_to_delete = User.query.get_or_404(id)
+    if user_to_delete.id == current_user.id:
+        flash('Você não pode excluir seu próprio usuário.', 'danger')
+        return redirect(url_for('admin.gerenciar_usuarios'))
+        
+    db.session.delete(user_to_delete)
+    db.session.commit()
+    flash('Usuário excluído com sucesso!', 'success')
+    return redirect(url_for('admin.gerenciar_usuarios'))
+
+@bp.route('/trocar_senha', methods=['GET', 'POST'])
+@login_required
+def trocar_senha():
+    if request.method == 'POST':
+        current_password = request.form.get('current_password')
+        new_password = request.form.get('new_password')
+        
+        if not current_user.check_password(current_password):
+            flash('A senha atual está incorreta.', 'danger')
+            return redirect(url_for('admin.trocar_senha'))
+            
+        current_user.set_password(new_password)
+        db.session.commit()
+        flash('Sua senha foi alterada com sucesso!', 'success')
+        return redirect(url_for('admin.dashboard'))
+        
+    return render_template('admin/trocar_senha.html')

@@ -1,0 +1,21 @@
+{% extends "admin_layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">{{ title }}</h1>
+
+<form method="POST" action="">
+    <div class="mb-3">
+        <label for="username" class="form-label">Nome de Usuário</label>
+        <input type="text" class="form-control" id="username" name="username" value="{{ user.username if user else '' }}" required {{ 'readonly' if user }}>
+        {% if user %}<small class="form-text text-muted">O nome de usuário não pode ser alterado.</small>{% endif %}
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">Nova Senha</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+        <small class="form-text text-muted">Digite uma nova senha para o usuário.</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salvar</button>
+    <a href="{{ url_for('admin.gerenciar_usuarios') }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}
